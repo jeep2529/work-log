@@ -102,6 +102,12 @@
         <span class="hidden lg:inline">Backup</span>
       </button>
 
+      <!-- Manage Locations Button in Header -->
+      <button onclick="openLocationManager()" title="จัดการและเพิ่มสถานที่ทำงานสำหรับใช้งานภายหลัง" class="inline-flex items-center gap-1.5 px-2.5 md:px-3 py-2 text-xs md:text-sm font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition border border-slate-200">
+        <i class="ph-bold ph-map-pin text-base text-blue-600"></i>
+        <span class="hidden xl:inline">สถานที่ทำงาน</span>
+      </button>
+
       <!-- Snapshot / Capture Daily Report Button -->
       <button onclick="generateDailySnapshot()" title="แคปภาพสรุปงานประจำวันส่งเข้า LINE / แชท" class="inline-flex items-center gap-1.5 px-2.5 md:px-3 py-2 text-xs md:text-sm font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition border border-indigo-200">
         <i class="ph-bold ph-camera text-base"></i>
@@ -192,6 +198,51 @@
             <button onclick="generateDailySnapshot()" title="แคปรูปการ์ดนี้" class="hidden sm:flex p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-indigo-600 transition">
               <i class="ph-bold ph-camera text-base"></i>
             </button>
+          </div>
+        </div>
+
+        <!-- NEW: Daily Work Shift & Attendance Box -->
+        <div class="mb-3.5 p-3 rounded-xl bg-slate-50 border border-slate-200/90 text-xs">
+          <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-200/60">
+            <span class="font-bold text-slate-800 flex items-center gap-1.5">
+              <i class="ph-bold ph-clock-user text-indigo-600 text-sm"></i> เวลาเข้า-ออกงาน & สถานที่วันนี้
+            </span>
+            <span id="shiftDurationBadge" class="text-[11px] font-semibold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">
+              กะงาน: - ชม.
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+            <!-- สถานที่ประจำวัน -->
+            <div class="sm:col-span-5">
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-[11px] font-semibold text-slate-600">สถานที่หลักวันนี้</label>
+                <button type="button" onclick="openLocationManager()" class="text-[10px] text-blue-600 hover:underline flex items-center gap-0.5">
+                  <i class="ph-bold ph-gear"></i> จัดการ
+                </button>
+              </div>
+              <select id="dailyShiftLocation" onchange="updateDailyShift('location', this.value)" class="w-full text-xs rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500">
+                <!-- Injected by JS -->
+              </select>
+            </div>
+
+            <!-- เวลาเข้างาน -->
+            <div class="sm:col-span-3">
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[11px] font-semibold text-slate-600">เข้างาน</label>
+                <button type="button" onclick="setCurrentShiftTime('checkIn')" class="text-[10px] text-blue-600 hover:underline">ตอนนี้</button>
+              </div>
+              <input type="time" id="dailyShiftCheckIn" onchange="updateDailyShift('checkIn', this.value)" class="w-full text-xs rounded-lg border border-slate-200 bg-white px-2 py-1.5 focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <!-- เวลาออกงาน -->
+            <div class="sm:col-span-4">
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[11px] font-semibold text-slate-600">ออกงาน</label>
+                <button type="button" onclick="setCurrentShiftTime('checkOut')" class="text-[10px] text-blue-600 hover:underline">ตอนนี้</button>
+              </div>
+              <input type="time" id="dailyShiftCheckOut" onchange="updateDailyShift('checkOut', this.value)" class="w-full text-xs rounded-lg border border-slate-200 bg-white px-2 py-1.5 focus:ring-2 focus:ring-blue-500">
+            </div>
           </div>
         </div>
 
@@ -554,6 +605,20 @@
       </div>
     </div>
 
+    <!-- NEW: Snapshot Attendance Banner -->
+    <div id="snapshotAttendanceBanner" class="mt-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span class="font-bold text-slate-800" id="snapshotShiftLocation">🏢 Office</span>
+      </div>
+      <div class="text-slate-600 flex items-center gap-2 font-medium">
+        <span>เข้า: <strong id="snapshotShiftIn" class="text-slate-900">-</strong></span>
+        <span>•</span>
+        <span>ออก: <strong id="snapshotShiftOut" class="text-slate-900">-</strong></span>
+        <span id="snapshotShiftDuration" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 font-bold ml-1">- ชม.</span>
+      </div>
+    </div>
+
     <!-- Overview Stats -->
     <div class="grid grid-cols-3 gap-2 my-4 text-center">
       <div class="bg-blue-50/80 p-2.5 rounded-xl border border-blue-100">
@@ -731,6 +796,7 @@
     const STORAGE_KEY_CATEGORIES = 'design_work_categories_v2';
     const STORAGE_KEY_EVENTS = 'design_work_timeline_events_v2';
     const STORAGE_KEY_SHEET_URL = 'design_work_google_sheet_url_v2';
+    const STORAGE_KEY_ATTENDANCE = 'design_work_attendance_v2';
 
     // ตรวจสอบว่า localStorage ใช้งานได้จริงหรือไม่
     let isLocalStorageSupported = false;
@@ -803,6 +869,13 @@
       safeStorageSet(STORAGE_KEY_EVENTS, timelineEvents);
     }
 
+    // Daily Shifts / Attendance Data ({ 'YYYY-MM-DD': { location, checkIn, checkOut } })
+    let attendances = safeStorageGet(STORAGE_KEY_ATTENDANCE);
+    if (!attendances || typeof attendances !== 'object' || Array.isArray(attendances)) {
+      attendances = {};
+      safeStorageSet(STORAGE_KEY_ATTENDANCE, attendances);
+    }
+
     function saveEventsToStorage() {
       safeStorageSet(STORAGE_KEY_EVENTS, timelineEvents);
     }
@@ -813,6 +886,10 @@
 
     function saveCategoriesToStorage() {
       safeStorageSet(STORAGE_KEY_CATEGORIES, categories);
+    }
+
+    function saveAttendanceToStorage() {
+      safeStorageSet(STORAGE_KEY_ATTENDANCE, attendances);
     }
 
     // Helpers
@@ -875,6 +952,23 @@
       if (selectedVal && locations.includes(selectedVal)) {
         select.value = selectedVal;
       }
+
+      // อัปเดต Dropdown สถานที่ประจำวัน (Daily Shift Location)
+      setupDailyShiftLocationSelect();
+    }
+
+    function setupDailyShiftLocationSelect() {
+      const shiftSelect = document.getElementById('dailyShiftLocation');
+      if (!shiftSelect) return;
+      const currentVal = shiftSelect.value;
+      shiftSelect.innerHTML = '<option value="">-- เลือกสถานที่ --</option>';
+      locations.forEach(loc => {
+        const opt = new Option(loc, loc);
+        shiftSelect.add(opt);
+      });
+      if (currentVal && locations.includes(currentVal)) {
+        shiftSelect.value = currentVal;
+      }
     }
 
     function openLocationManager() {
@@ -915,15 +1009,28 @@
         saveLocationsToStorage();
         renderLocationList();
         setupLocationSelect(val);
+        showToast(`เพิ่มสถานที่ "${val}" แล้ว`);
+
+        // ซิงค์การตั้งค่าสถานที่ขึ้น Google Sheets อัตโนมัติ
+        if (googleSheetUrl) {
+          pushAllToGoogleSheets();
+        }
       }
       input.value = '';
     }
 
     function removeLocation(index) {
+      const removed = locations[index];
       locations.splice(index, 1);
       saveLocationsToStorage();
       renderLocationList();
       setupLocationSelect();
+      showToast(`ลบสถานที่ "${removed}" แล้ว`);
+
+      // ซิงค์การตั้งค่าสถานที่ขึ้น Google Sheets อัตโนมัติ
+      if (googleSheetUrl) {
+        pushAllToGoogleSheets();
+      }
     }
 
     // Category Management
@@ -1096,6 +1203,9 @@
       const cleanSelectedDate = normalizeDateStr(selectedDateStr);
       document.getElementById('selectedDateTitle').innerText = formatThaiDate(cleanSelectedDate);
 
+      // Render Daily Shift & Attendance for the selected date
+      renderDailyShiftUI(cleanSelectedDate);
+
       // ค้นหา Event โดยเปรียบเทียบกับวันที่ที่ถูก Normalize แล้ว
       const dayEvents = timelineEvents.filter(e => normalizeDateStr(e.date) === cleanSelectedDate);
 
@@ -1214,13 +1324,87 @@
           </div>
           ${ev.notes ? `<div class="text-[10px] opacity-75 truncate mt-1 hidden sm:block">${ev.notes}</div>` : ''}
         `;
-
         const parentSlot = document.getElementById(isPlan ? `plan-slot-${Math.floor(ev.startHour)}` : `actual-slot-${Math.floor(ev.startHour)}`);
         if (parentSlot) {
           block.style.top = `${(ev.startHour % 1) * rowHeight}px`;
           parentSlot.appendChild(block);
         }
       });
+    }
+
+    // ==========================================
+    // DAILY SHIFT & ATTENDANCE SYSTEM
+    // ==========================================
+    function renderDailyShiftUI(dateStr) {
+      const shiftLoc = document.getElementById('dailyShiftLocation');
+      const shiftIn = document.getElementById('dailyShiftCheckIn');
+      const shiftOut = document.getElementById('dailyShiftCheckOut');
+      const shiftBadge = document.getElementById('shiftDurationBadge');
+
+      setupDailyShiftLocationSelect();
+
+      const record = attendances[dateStr] || {};
+      if (shiftLoc) shiftLoc.value = record.location || (locations[0] || '');
+      if (shiftIn) shiftIn.value = record.checkIn || '';
+      if (shiftOut) shiftOut.value = record.checkOut || '';
+
+      updateShiftBadge(record.checkIn, record.checkOut, shiftBadge);
+    }
+
+    function updateShiftBadge(checkIn, checkOut, badgeElem) {
+      if (!badgeElem) badgeElem = document.getElementById('shiftDurationBadge');
+      if (!badgeElem) return;
+
+      if (checkIn && checkOut) {
+        const [h1, m1] = checkIn.split(':').map(Number);
+        const [h2, m2] = checkOut.split(':').map(Number);
+        let diffMinutes = (h2 * 60 + m2) - (h1 * 60 + m1);
+        if (diffMinutes < 0) diffMinutes += 24 * 60; // ข้ามเที่ยงคืน
+        const hours = (diffMinutes / 60).toFixed(1);
+        badgeElem.innerText = `กะงาน: ${hours} ชม.`;
+        badgeElem.className = 'text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200';
+      } else if (checkIn) {
+        badgeElem.innerText = `เข้างานแล้ว: ${checkIn}`;
+        badgeElem.className = 'text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200';
+      } else {
+        badgeElem.innerText = `กะงาน: - ชม.`;
+        badgeElem.className = 'text-[11px] font-semibold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200';
+      }
+    }
+
+    function updateDailyShift(field, value) {
+      const cleanDate = normalizeDateStr(selectedDateStr);
+      if (!attendances[cleanDate]) {
+        attendances[cleanDate] = {
+          location: locations[0] || '',
+          checkIn: '',
+          checkOut: ''
+        };
+      }
+
+      attendances[cleanDate][field] = value;
+      saveAttendanceToStorage();
+
+      updateShiftBadge(attendances[cleanDate].checkIn, attendances[cleanDate].checkOut);
+      showToast('บันทึกเวลากะงานแล้ว');
+
+      // Sync to Google Sheets if connected
+      if (googleSheetUrl) {
+        pushAllToGoogleSheets();
+      }
+    }
+
+    function setCurrentShiftTime(field) {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const timeStr = `${hh}:${mm}`;
+
+      const elem = document.getElementById(field === 'checkIn' ? 'dailyShiftCheckIn' : 'dailyShiftCheckOut');
+      if (elem) elem.value = timeStr;
+
+      updateDailyShift(field, timeStr);
+      showToast(field === 'checkIn' ? `ลงเวลาเข้างาน: ${timeStr}` : `ลงเวลาออกงาน: ${timeStr}`);
     }
 
     // Modal Operations (Add & Edit)
@@ -1549,6 +1733,10 @@
               saveLocationsToStorage();
               setupLocationSelect();
             }
+            if (data.settings.attendances && typeof data.settings.attendances === 'object') {
+              attendances = { ...attendances, ...data.settings.attendances };
+              saveAttendanceToStorage();
+            }
           }
           renderCalendar();
           renderSelectedDay();
@@ -1563,7 +1751,6 @@
     // Push all events and settings to Google Sheets
     async function pushAllToGoogleSheets() {
       if (!googleSheetUrl) return;
-      showToast('กำลังส่งข้อมูลขึ้น Google Sheets...');
 
       try {
         await fetch(googleSheetUrl, {
@@ -1573,13 +1760,12 @@
             action: 'syncAll',
             events: timelineEvents,
             categories: categories,
-            locations: locations
+            locations: locations,
+            attendances: attendances
           })
         });
-        showToast('ส่งข้อมูลทั้งหมดขึ้น Google Sheets สำเร็จแล้ว');
       } catch (err) {
         console.error('Push all failed:', err);
-        showToast('เกิดข้อผิดพลาดในการส่งข้อมูลขึ้น Google Sheets', 'error');
       }
     }
 
@@ -1808,8 +1994,25 @@
       loading.classList.remove('hidden');
       modal.classList.remove('hidden');
 
-      const dayEvents = timelineEvents.filter(e => e.date === selectedDateStr);
-      document.getElementById('snapshotCardDate').innerText = formatThaiDate(selectedDateStr);
+      const cleanDate = normalizeDateStr(selectedDateStr);
+      const dayEvents = timelineEvents.filter(e => normalizeDateStr(e.date) === cleanDate);
+      document.getElementById('snapshotCardDate').innerText = formatThaiDate(cleanDate);
+
+      // Render Attendance info on Snapshot Card
+      const att = attendances[cleanDate] || {};
+      document.getElementById('snapshotShiftLocation').innerText = att.location || '🏢 Office';
+      document.getElementById('snapshotShiftIn').innerText = att.checkIn || '-';
+      document.getElementById('snapshotShiftOut').innerText = att.checkOut || '-';
+
+      let durationText = '- ชม.';
+      if (att.checkIn && att.checkOut) {
+        const [h1, m1] = att.checkIn.split(':').map(Number);
+        const [h2, m2] = att.checkOut.split(':').map(Number);
+        let diffMinutes = (h2 * 60 + m2) - (h1 * 60 + m1);
+        if (diffMinutes < 0) diffMinutes += 24 * 60;
+        durationText = `${(diffMinutes / 60).toFixed(1)} ชม.`;
+      }
+      document.getElementById('snapshotShiftDuration').innerText = durationText;
 
       const actuals = dayEvents.filter(e => e.type === 'actual');
       const totalHours = actuals.reduce((acc, curr) => acc + (curr.endHour - curr.startHour), 0);
