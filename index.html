@@ -604,6 +604,77 @@
     let selectedDateStr = formatDateKey(today);
     let currentEditingId = null;
 
+    // Helper: แปลงรูปแบบวันที่ทุกชนิดจาก Google Sheets ให้เป็น YYYY-MM-DD ตามเวลาไทยเสมอ
+    function normalizeDateStr(rawDate) {
+      if (!rawDate) return '';
+      rawDate = String(rawDate).trim();
+
+      // กรณีเป็น YYYY-MM-DD อยู่แล้ว
+      if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+        return rawDate;
+      }
+
+      // กรณีเป็น ISO String หรือมีเวลาติดมา (เช่น 2026-11-29T17:00:00.000Z)
+      if (/^\d{4}-\d{2}-\d{2}[T\s]/.test(rawDate) || rawDate.includes('Z')) {
+        try {
+          const d = new Date(rawDate);
+          if (!isNaN(d.getTime())) {
+            // แปลงเข้า TimeZone ประเทศไทย (Asia/Bangkok) เสมอ
+            const thaiDate = new Intl.DateTimeFormat('en-CA', {
+              timeZone: 'Asia/Bangkok',
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit'
+            }).format(d);
+            if (/^\d{4}-\d{2}-\d{2}$/.test(thaiDate)) return thaiDate;
+          }
+        } catch (e) {}
+        return rawDate.substring(0, 10);
+      }
+
+      // กรณีเป็น DD/MM/YYYY หรือ DD-MM-YYYY
+      const dmyMatch = rawDate.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (dmyMatch) {
+        let day = dmyMatch[1].padStart(2, '0');
+        let month = dmyMatch[2].padStart(2, '0');
+        let year = parseInt(dmyMatch[3], 10);
+        if (year > 2400) year -= 543; // แปลง พ.ศ. เป็น ค.ศ.
+        return `${year}-${month}-${day}`;
+      }
+
+      // Fallback พยายามแปลงผ่าน Date
+      try {
+        const d = new Date(rawDate);
+        if (!isNaN(d.getTime())) {
+          return new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Bangkok',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+          }).format(d);
+        }
+      } catch (e) {}
+
+      return rawDate;
+    }
+
+    // Helper: ทำความสะอาดโครงสร้าง Event ทุกตัวให้ปลอดภัย
+    function normalizeEvent(ev) {
+      if (!ev) return null;
+      return {
+        id: String(ev.id || Date.now() + '_' + Math.random().toString(36).substr(2, 5)),
+        date: normalizeDateStr(ev.date),
+        type: ev.type === 'actual' ? 'actual' : 'plan',
+        title: String(ev.title || ''),
+        location: String(ev.location || ''),
+        startHour: parseFloat(ev.startHour) || 8,
+        endHour: parseFloat(ev.endHour) || 9,
+        category: String(ev.category || ''),
+        status: String(ev.status || (ev.type === 'plan' ? 'planned' : 'completed')),
+        notes: String(ev.notes || '')
+      };
+    }
+
     function showConfirmDialog(title, message, onConfirm, isDanger = true) {
       const modal = document.getElementById('confirmModal');
       document.getElementById('confirmModalTitle').innerText = title;
@@ -745,6 +816,8 @@
 
     // Helpers
     function formatDateKey(dateObj) {
+      if (!dateObj) return '';
+      if (typeof dateObj === 'string') return normalizeDateStr(dateObj);
       const year = dateObj.getFullYear();
       const month = String(dateObj.getMonth() + 1).padStart(2, '0');
       const day = String(dateObj.getDate()).padStart(2, '0');
@@ -752,6 +825,8 @@
     }
 
     function formatThaiDate(dateStr) {
+      dateStr = normalizeDateStr(dateStr);
+      if (!dateStr || !dateStr.includes('-')) return dateStr || '-';
       const [year, month, day] = dateStr.split('-');
       const d = new Date(year, month - 1, day);
       const thaiMonths = [
@@ -967,7 +1042,8 @@
         const isToday = dateKey === todayStr;
         const isSelected = dateKey === selectedDateStr;
 
-        const dayEvents = timelineEvents.filter(e => e.date === dateKey);
+        // ค้นหา Event โดย Normalize วันที่ก่อนเปรียบเทียบเสมอ
+        const dayEvents = timelineEvents.filter(e => normalizeDateStr(e.date) === dateKey);
         const hasPlan = dayEvents.some(e => e.type === 'plan');
         const hasActual = dayEvents.some(e => e.type === 'actual');
         const hasUrgent = dayEvents.some(e => (e.category && (e.category.includes('ด่วน') || e.category.includes('แก้งาน') || e.category.includes('Revision'))));
@@ -1016,9 +1092,11 @@
 
     // Render Timeline & Day Card
     function renderSelectedDay() {
-      document.getElementById('selectedDateTitle').innerText = formatThaiDate(selectedDateStr);
+      const cleanSelectedDate = normalizeDateStr(selectedDateStr);
+      document.getElementById('selectedDateTitle').innerText = formatThaiDate(cleanSelectedDate);
 
-      const dayEvents = timelineEvents.filter(e => e.date === selectedDateStr);
+      // ค้นหา Event โดยเปรียบเทียบกับวันที่ที่ถูก Normalize แล้ว
+      const dayEvents = timelineEvents.filter(e => normalizeDateStr(e.date) === cleanSelectedDate);
 
       // Calculate Total Actual Hours
       const actualEvents = dayEvents.filter(e => e.type === 'actual');
@@ -1418,20 +1496,7 @@
     }
 
     function disconnectGoogleSheet() {
-      showConfirmDialog(
-        'ตัดการเชื่อมต่อ Google Sheets',
-        'ต้องการยกเลิกการเชื่อมต่อใช่หรือไม่? (ข้อมูลใน Google Sheet จะไม่ถูกลบ)',
-        () => {
-          googleSheetUrl = '';
-          safeStorageSet(STORAGE_KEY_SHEET_URL, '');
-          document.getElementById('googleSheetUrlInput').value = '';
-          updateCloudStatusUI();
-          showToast('ตัดการเชื่อมต่อเรียบร้อย');
-        }
-      );
-    }
-
-    // Pull events and settings from Google Sheets
+    // Pull events and settings from Google Sheets with Smart Merge
     async function pullFromGoogleSheets(silent = false) {
       if (!googleSheetUrl) return;
       if (!silent) showToast('กำลังดึงข้อมูลจาก Google Sheets...');
@@ -1443,10 +1508,23 @@
 
         if (data && data.success) {
           if (Array.isArray(data.events)) {
-            if (data.events.length > 0) {
-              timelineEvents = data.events;
-              saveEventsToStorage();
-            } else if (timelineEvents.length > 0) {
+            const normalizedSheetEvents = data.events.map(normalizeEvent).filter(Boolean);
+
+            // Smart Merge: รวมข้อมูลระหว่างในเครื่องกับ Google Sheets ตาม ID ไม่ทับทิ้ง
+            const eventMap = new Map();
+            timelineEvents.forEach(ev => {
+              const norm = normalizeEvent(ev);
+              if (norm && norm.id) eventMap.set(norm.id, norm);
+            });
+            normalizedSheetEvents.forEach(ev => {
+              if (ev && ev.id) eventMap.set(ev.id, ev);
+            });
+
+            timelineEvents = Array.from(eventMap.values());
+            saveEventsToStorage();
+
+            // หากในชีตยังว่างอยู่เลย แต่ในเครื่องมีข้อมูล ให้ซิงค์ขึ้นชีตให้ทันที
+            if (normalizedSheetEvents.length === 0 && timelineEvents.length > 0) {
               pushAllToGoogleSheets();
             }
           }
@@ -1819,6 +1897,13 @@
 
     // Window Load Initialization
     window.onload = function () {
+      // ทำความสะอาดข้อมูลเดิมในเครื่องก่อนเรนเดอร์เสมอ
+      if (Array.isArray(timelineEvents)) {
+        timelineEvents = timelineEvents.map(normalizeEvent).filter(Boolean);
+      } else {
+        timelineEvents = [];
+      }
+
       setupTimeSelects();
       setupLocationSelect();
       setupCategorySelect();
