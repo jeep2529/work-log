@@ -765,7 +765,8 @@
 
     // Google Apps Script Web App URL ค่าเริ่มต้น
     const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyZsThCBrTc3RriRiaHEnbo70K4qC47yEVjsCnmLtLyaxHTFRImmECb8AEswLD8eXxI/exec';
-    let googleSheetUrl = safeStorageGet(STORAGE_KEY_SHEET_URL) || DEFAULT_GOOGLE_SHEET_URL;
+    let savedSheetUrl = safeStorageGet(STORAGE_KEY_SHEET_URL);
+    let googleSheetUrl = (savedSheetUrl === 'disconnected') ? '' : (savedSheetUrl || DEFAULT_GOOGLE_SHEET_URL);
 
     const DEFAULT_LOCATIONS = [
       '🏢 Office (ออฟฟิศ)',
@@ -1476,13 +1477,8 @@
           safeStorageSet(STORAGE_KEY_SHEET_URL, googleSheetUrl);
           updateCloudStatusUI();
           showToast('เชื่อมต่อกับ Google Sheets สำเร็จเรียบร้อย!');
-
-          showConfirmDialog(
-            'ซิงค์ข้อมูลกับ Google Sheets',
-            'เชื่อมต่อสำเร็จแล้ว! คุณต้องการดึงข้อมูลจาก Google Sheets ลงมา หรือต้องการส่งข้อมูลในหน้านี้ขึ้นไปบันทึก?',
-            () => pullFromGoogleSheets(),
-            false
-          );
+          await pullFromGoogleSheets(false);
+          closeGoogleSheetModal();
         } else {
           throw new Error(data.error || 'การเชื่อมต่อไม่สำเร็จ');
         }
@@ -1496,6 +1492,20 @@
     }
 
     function disconnectGoogleSheet() {
+      showConfirmDialog(
+        'ตัดการเชื่อมต่อ Google Sheets',
+        'คุณต้องการตัดการเชื่อมต่อกับ Google Sheets ใช่หรือไม่? (ข้อมูลจะยังถูกเก็บไว้ในเครื่องนี้)',
+        () => {
+          googleSheetUrl = '';
+          safeStorageSet(STORAGE_KEY_SHEET_URL, 'disconnected');
+          updateCloudStatusUI();
+          showToast('ตัดการเชื่อมต่อ Google Sheets แล้ว');
+          closeGoogleSheetModal();
+        },
+        true
+      );
+    }
+
     // Pull events and settings from Google Sheets with Smart Merge
     async function pullFromGoogleSheets(silent = false) {
       if (!googleSheetUrl) return;
