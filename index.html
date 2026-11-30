@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design Studio Work Log & Planner</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗓️</text></svg>">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <!-- html2canvas for capturing reports as images -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Sarabun"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f5ff',
+              100: '#e5edff',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .time-slot {
+      height: 64px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
+
+  <!-- Header Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 px-4 md:px-8 py-3.5 flex items-center justify-between shadow-xs">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0">
+        <i class="ph-bold ph-calendar-check text-xl"></i>
+      </div>
+      <div>
+        <h1 class="text-base md:text-lg font-bold text-slate-900 leading-tight">Design Studio Work Log & Planner</h1>
+        <p class="text-xs text-slate-500 hidden sm:block">วางแผนงานล่วงหน้า & บันทึกไทม์ไลน์รายวัน</p>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="flex items-center gap-2">
+      <!-- Google Sheets Cloud Sync Button -->
+      <button onclick="openGoogleSheetModal()" id="btnGoogleSheetSync" title="เชื่อมต่อฐานข้อมูล Google Sheets" class="inline-flex items-center gap-1.5 px-2.5 md:px-3 py-2 text-xs md:text-sm font-semibold rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition border border-emerald-300">
+        <i id="cloudStatusIcon" class="ph-bold ph-cloud text-base text-slate-400"></i>
+        <span id="cloudStatusText" class="hidden sm:inline">Google Sheets</span>
+        <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+      </button>
+
+      <!-- Import Button -->
+      <button onclick="triggerImportFile()" title="นำเข้าไฟล์สำรองข้อมูล (Import)" class="inline-flex items-center gap-1.5 px-2.5 md:px-3 py-2 text-xs md:text-sm font-semibold rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 transition border border-amber-200">
+        <i class="ph-bold ph-upload-simple text-base"></i>
+        <span class="hidden md:inline">Import</span>
+      </button>
+      <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="handleFileImport(event)">
+
+      <!-- Export Menu Dropdown / Button -->
+      <button onclick="exportToExcel()" title="ส่งออกเป็นไฟล์ Excel / CSV" class="inline-flex items-center gap-1.5 px-2.5 md:px-3 py-2 text-xs md:text-sm font-semibold rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition border border-emerald-200">
+        <i class="ph-bold ph-microsoft-excel-logo text-base"></i>
+        <span class="hidden md:inline">Export Excel</span>
+      </button>
+
+      <!-- Full Backup (JSON) Button -->
+      <button onclick="exportFullBackupJSON()" title="สำรองข้อมูลทั้งหมดในระบบ (Backup JSON)" class="inline-flex items-center gap-1.5 px-2.5 md:px-3 py-2 text-xs md:text-sm font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition border border-slate-200">
+        <i class="ph-bold ph-floppy-disk text-base"></i>
+        <span class="hidden lg:inline">Backup</span>
+      </button>
+
+      <!-- Snapshot / Capture Daily Report Button -->
+      <button onclick="generateDailySnapshot()" title="แคปภาพสรุปงานประจำวันส่งเข้า LINE / แชท" class="inline-flex items-center gap-1.5 px-2.5 md:px-3 py-2 text-xs md:text-sm font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition border border-indigo-200">
+        <i class="ph-bold ph-camera text-base"></i>
+        <span class="hidden md:inline">📸 แคปรูปสรุป</span>
+      </button>
+
+      <button onclick="openModal('plan')" class="inline-flex items-center gap-1.5 px-2.5 md:px-3 py-2 text-xs md:text-sm font-semibold rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 transition border border-blue-200">
+        <i class="ph-bold ph-plus-circle text-base"></i>
+        <span class="hidden sm:inline">+ แพลนงาน</span>
+        <span class="sm:hidden">+ แพลน</span>
+      </button>
+      <button onclick="openModal('actual')" class="inline-flex items-center gap-1.5 px-2.5 md:px-3 py-2 text-xs md:text-sm font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm shadow-emerald-600/30">
+        <i class="ph-bold ph-clock text-base"></i>
+        <span class="hidden sm:inline">+ บันทึกจริง</span>
+        <span class="sm:hidden">+ บันทึก</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile View Toggle Tabs (Visible only on mobile/tablet screens) -->
+  <div class="lg:hidden bg-white border-b border-slate-200 px-4 py-2 flex items-center justify-center gap-2 sticky top-[57px] z-20">
+    <button id="tabBtnCal" onclick="switchMobileView('cal')" class="flex-1 py-1.5 text-xs font-bold rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center gap-1.5 border border-blue-200">
+      <i class="ph-bold ph-calendar"></i>
+      <span>ปฏิทิน & สรุปงาน</span>
+    </button>
+    <button id="tabBtnTimeline" onclick="switchMobileView('timeline')" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center gap-1.5">
+      <i class="ph-bold ph-clock-countdown"></i>
+      <span>เส้นทางไทม์ไลน์</span>
+    </button>
+  </div>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6">
+
+    <!-- LEFT SIDE: Calendar & Date Navigator (Cols 1 to 5) -->
+    <section id="sectionCal" class="lg:col-span-5 flex flex-col gap-4 md:gap-5">
+      
+      <!-- Calendar Card -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 md:p-5 shadow-xs">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2">
+            <h2 id="calendarMonthYear" class="text-base font-bold text-slate-800">เดือน ปี</h2>
+            <button onclick="goToToday()" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium transition">วันนี้</button>
+          </div>
+          <div class="flex items-center gap-1">
+            <button onclick="changeMonth(-1)" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600">
+              <i class="ph-bold ph-caret-left"></i>
+            </button>
+            <button onclick="changeMonth(1)" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600">
+              <i class="ph-bold ph-caret-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Weekday Headers -->
+        <div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-slate-400 mb-2">
+          <span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span>
+        </div>
+
+        <!-- Calendar Days Grid -->
+        <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1 text-sm font-medium">
+          <!-- Injected by JavaScript -->
+        </div>
+
+        <!-- Legend / Indicators -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 mt-4 pt-3 border-t border-slate-100">
+          <div class="flex items-center gap-3">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> แพลน</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> ทำจริง</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> แทรก/แก้</span>
+          </div>
+          <!-- Mobile-friendly snapshot quick link -->
+          <button onclick="generateDailySnapshot()" class="text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1 text-[11px] md:hidden">
+            <i class="ph-bold ph-camera"></i> แคปรูปวันนี้
+          </button>
+        </div>
+      </div>
+
+      <!-- Day Summary & Quick Tasks -->
+      <div id="captureSummaryArea" class="bg-white rounded-2xl border border-slate-200/80 p-4 md:p-5 shadow-xs flex-1 flex flex-col min-h-[300px]">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+          <div>
+            <span class="text-xs font-semibold uppercase text-blue-600 tracking-wider">วันทำงานที่เลือก</span>
+            <h3 id="selectedDateTitle" class="text-base font-bold text-slate-900 mt-0.5">-</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="dayTotalHours" class="text-xs font-medium px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg">ทำจริง: 0 ชม.</span>
+            <button onclick="generateDailySnapshot()" title="แคปรูปการ์ดนี้" class="hidden sm:flex p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-indigo-600 transition">
+              <i class="ph-bold ph-camera text-base"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mini Checklist for Selected Day -->
+        <div class="flex-1 overflow-y-auto max-h-[360px] pr-1 space-y-2.5" id="dayTaskSummaryList">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT SIDE: Time Blocking Timeline (Cols 6 to 12) -->
+    <section id="sectionTimeline" class="hidden lg:flex lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-4 md:p-5 shadow-xs flex-col h-[700px] md:h-[750px]">
+      
+      <!-- Timeline Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <span>เส้นทางเวลาการทำงาน (Daily Timeline)</span>
+            <span class="text-xs px-2 py-0.5 bg-blue-50 text-blue-700 rounded-md font-semibold">08:00 - 20:00</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">เปรียบเทียบสิ่งที่แพลนไว้ (ซ้าย) กับ สิ่งที่ลงมือทำจริง (ขวา)</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="inline-flex items-center gap-1 text-slate-600 font-medium">
+            <span class="w-3 h-3 rounded bg-blue-100 border border-blue-400"></span> แพลน
+          </span>
+          <span class="inline-flex items-center gap-1 text-slate-600 font-medium">
+            <span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-400"></span> ทำจริง
+          </span>
+          <span class="inline-flex items-center gap-1 text-slate-600 font-medium">
+            <span class="w-3 h-3 rounded bg-amber-100 border border-amber-400"></span> งานแทรก/แก้
+          </span>
+        </div>
+      </div>
+
+      <!-- Timeline Scroll Container -->
+      <div class="flex-1 overflow-y-auto mt-4 relative pr-1" id="timelineContainer">
+        <!-- Dual Column Timeline Track -->
+        <div class="relative min-w-[420px] md:min-w-[500px]">
+          
+          <!-- Column Titles -->
+          <div class="grid grid-cols-12 gap-2 text-xs font-semibold text-slate-500 pb-2 mb-2 border-b border-slate-100 sticky top-0 bg-white z-10">
+            <div class="col-span-2 text-center">เวลา</div>
+            <div class="col-span-5 text-blue-700 font-bold flex items-center gap-1"><i class="ph-bold ph-calendar"></i> แพลน (Plan)</div>
+            <div class="col-span-5 text-emerald-700 font-bold flex items-center gap-1"><i class="ph-bold ph-check-circle"></i> ทำจริง (Actual)</div>
+          </div>
+
+          <!-- Hourly Rows (08:00 to 20:00) -->
+          <div id="timelineHoursRows" class="relative">
+            <!-- Injected by JS -->
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- MODAL: Add Plan or Log Item -->
+  <div id="eventModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50 hidden">
+    <div class="bg-white w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl p-5 md:p-6 shadow-2xl border border-slate-100">
+      
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="modalTitle" class="text-base font-bold text-slate-900">เพิ่มรายการ</h3>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <form id="entryForm" onsubmit="saveEntry(event)" class="mt-4 space-y-3.5">
+        <input type="hidden" id="entryType" value="plan">
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่</label>
+            <input type="date" id="entryDate" required class="w-full text-sm rounded-lg border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-700">สถานที่ทำงาน</label>
+              <button type="button" onclick="openLocationManager()" class="text-[11px] text-blue-600 hover:underline flex items-center gap-0.5">
+                <i class="ph-bold ph-gear"></i> ตั้งค่าสถานที่
+              </button>
+            </div>
+            <select id="entryLocation" class="w-full text-sm rounded-lg border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <!-- Injected by JS -->
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่องาน / โปรเจกต์ออกแบบ</label>
+          <input type="text" id="entryTitle" placeholder="เช่น ทำ Key Visual แคมเปญ 6.6, แก้สีโลโก้" required class="w-full text-sm rounded-lg border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">เวลาเริ่ม</label>
+            <select id="entryStart" class="w-full text-sm rounded-lg border border-slate-200 px-2.5 py-2 focus:ring-2 focus:ring-blue-500">
+              <!-- Injected by JS -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">เวลาสิ้นสุด</label>
+            <select id="entryEnd" class="w-full text-sm rounded-lg border border-slate-200 px-2.5 py-2 focus:ring-2 focus:ring-blue-500">
+              <!-- Injected by JS -->
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-700">หมวดหมู่งาน</label>
+              <button type="button" onclick="openCategoryManager()" class="text-[11px] text-blue-600 hover:underline flex items-center gap-0.5">
+                <i class="ph-bold ph-gear"></i> ตั้งค่าหมวดหมู่
+              </button>
+            </div>
+            <select id="entryCategory" class="w-full text-sm rounded-lg border border-slate-200 px-2.5 py-2">
+              <!-- Injected by JS -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">สถานะ</label>
+            <select id="entryStatus" class="w-full text-sm rounded-lg border border-slate-200 px-2.5 py-2">
+              <option value="planned">🗓️ แพลนไว้</option>
+              <option value="in-progress">⏳ กำลังทำ</option>
+              <option value="completed">✅ เสร็จเรียบร้อย</option>
+              <option value="blocked">⚠️ รอข้อมูล/ติดปัญหา</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">บันทึกเพิ่มเติม / ลิงก์ไฟล์ (Figma/Drive)</label>
+          <textarea id="entryNotes" rows="2" placeholder="เช่น รอไฟล์รูปจากตากล้อง, นั่งทำงานที่ห้องประชุมใหญ่" class="w-full text-sm rounded-lg border border-slate-200 px-3 py-2 focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+
+        <div class="pt-3 flex items-center justify-between border-t border-slate-100">
+          <button type="button" id="modalDeleteBtn" onclick="deleteCurrentEditingEvent()" class="px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg hidden transition flex items-center gap-1">
+            <i class="ph-bold ph-trash"></i> ลบรายการนี้
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">ยกเลิก</button>
+            <button type="submit" id="modalSubmitBtn" class="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm">บันทึกลงระบบ</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Manage Categories -->
+  <div id="categoryManagerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 hidden">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 md:p-6 shadow-2xl border border-slate-100 animate-in fade-in duration-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+        <div class="flex items-center gap-2">
+          <i class="ph-bold ph-tag text-blue-600 text-lg"></i>
+          <h3 class="text-base font-bold text-slate-900">ตั้งค่าหมวดหมู่งาน</h3>
+        </div>
+        <button onclick="closeCategoryManager()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Add New Category Input -->
+      <div class="flex gap-2 mb-4">
+        <input type="text" id="newCategoryInput" placeholder="เช่น 🎬 Motion Graphic, 📦 3D Model" class="flex-1 text-sm rounded-lg border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <button onclick="addNewCategory()" class="px-3.5 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 transition flex items-center gap-1 shrink-0">
+          <i class="ph-bold ph-plus"></i> เพิ่ม
+        </button>
+      </div>
+
+      <!-- Existing Category List -->
+      <div class="space-y-2 max-h-56 overflow-y-auto pr-1" id="categoryListContainer">
+        <!-- Injected by JS -->
+      </div>
+
+      <div class="pt-4 mt-4 border-t border-slate-100 flex justify-end">
+        <button onclick="closeCategoryManager()" class="px-4 py-2 text-xs font-semibold text-white bg-slate-800 hover:bg-slate-900 rounded-lg">เสร็จสิ้น</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Manage Locations -->
+  <div id="locationManagerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 hidden">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 md:p-6 shadow-2xl border border-slate-100 animate-in fade-in duration-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+        <div class="flex items-center gap-2">
+          <i class="ph-bold ph-map-pin text-blue-600 text-lg"></i>
+          <h3 class="text-base font-bold text-slate-900">ตั้งค่าสถานที่ทำงาน</h3>
+        </div>
+        <button onclick="closeLocationManager()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Add New Location Input -->
+      <div class="flex gap-2 mb-4">
+        <input type="text" id="newLocationInput" placeholder="พิมพ์ชื่อสถานที่ใหม่ เช่น Studio B, Co-working" class="flex-1 text-sm rounded-lg border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <button onclick="addNewLocation()" class="px-3.5 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 transition flex items-center gap-1 shrink-0">
+          <i class="ph-bold ph-plus"></i> เพิ่ม
+        </button>
+      </div>
+
+      <!-- Existing Location List -->
+      <div class="space-y-2 max-h-56 overflow-y-auto pr-1" id="locationListContainer">
+        <!-- Injected by JS -->
+      </div>
+
+      <div class="pt-4 mt-4 border-t border-slate-100 flex justify-end">
+        <button onclick="closeLocationManager()" class="px-4 py-2 text-xs font-semibold text-white bg-slate-800 hover:bg-slate-900 rounded-lg">เสร็จสิ้น</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Google Sheets Cloud Sync Settings -->
+  <div id="googleSheetModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50 hidden">
+    <div class="bg-white w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-2xl p-5 md:p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl font-bold">
+            <i class="ph-bold ph-microsoft-excel-logo"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900 leading-tight">เชื่อมต่อฐานข้อมูล Google Sheets</h3>
+            <p class="text-[11px] text-slate-500">บันทึกงานขึ้น Cloud ถาวร เปิดดูและแก้งานได้จากทุกอุปกรณ์</p>
+          </div>
+        </div>
+        <button onclick="closeGoogleSheetModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Current Connection Status Card -->
+      <div id="sheetStatusCard" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 mb-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div id="modalStatusBadge" class="w-3 h-3 rounded-full bg-slate-300"></div>
+          <div>
+            <div id="modalStatusLabel" class="text-xs font-bold text-slate-700">ยังไม่ได้เชื่อมต่อ Google Sheets</div>
+            <div id="modalStatusSub" class="text-[11px] text-slate-400">ข้อมูลปัจจุบันถูกบันทึกในแคชเครื่องนี้เท่านั้น</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5" id="syncActionButtons">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <!-- Input Web App URL -->
+      <div class="space-y-3 mb-5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Web App URL</label>
+          <div class="flex gap-2">
+            <input type="url" id="googleSheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 text-xs sm:text-sm rounded-lg border border-slate-200 px-3 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <button onclick="saveAndConnectGoogleSheet()" id="btnSaveSheetUrl" class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 transition flex items-center gap-1.5 shrink-0">
+              <i class="ph-bold ph-plugs-connected"></i> เชื่อมต่อ
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">URL ที่ได้จากการกด Deploy เป็น Web App ใน Google Sheets</p>
+        </div>
+      </div>
+
+      <!-- Setup Guide & Copy Script Accordion -->
+      <div class="border border-slate-200 rounded-xl overflow-hidden text-xs">
+        <div class="bg-slate-50 px-4 py-2.5 font-bold text-slate-800 flex items-center justify-between cursor-pointer" onclick="toggleSetupGuide()">
+          <span class="flex items-center gap-1.5">
+            <i class="ph-bold ph-info text-blue-600"></i> วิธีสร้างและเชื่อมต่อ Google Sheets (3 ขั้นตอนง่ายๆ)
+          </span>
+          <i id="guideCaret" class="ph-bold ph-caret-down text-slate-400"></i>
+        </div>
+        <div id="setupGuideContent" class="p-4 space-y-3 bg-white border-t border-slate-200">
+          <ol class="list-decimal list-inside space-y-2 text-slate-600 leading-relaxed">
+            <li>เปิด <strong>Google Sheets</strong> เปล่าขึ้นมา 1 ไฟล์</li>
+            <li>ไปที่เมนู <strong>ส่วนขยาย (Extensions) &rarr; Apps Script</strong></li>
+            <li>ลบโค้ดเดิมออก แล้วนำโค้ดจากไฟล์ <code>Code.gs</code> ไปวาง</li>
+            <li>กดปุ่ม <strong>Deploy (การทำให้ใช้งานได้)</strong> มุมขวาบน &rarr; <strong>New deployment</strong></li>
+            <li>เลือกประเภท <strong>Web App</strong>, ตั้งค่า <strong>Execute as: Me</strong>, และ <strong>Who has access: Anyone</strong> (สำคัญมาก)</li>
+            <li>คัดลอก URL ที่ลงท้ายด้วย <code>/exec</code> มาวางในช่องด้านบนนี้แล้วกด <strong>"เชื่อมต่อ"</strong></li>
+          </ol>
+          <div class="pt-2 flex items-center gap-2">
+            <button onclick="copyAppsScriptCodeFromApp()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg flex items-center gap-1.5 transition">
+              <i class="ph-bold ph-copy"></i> คัดลอกโค้ด Apps Script
+            </button>
+            <span id="copyCodeNotice" class="text-emerald-600 font-medium hidden">คัดลอกโค้ดแล้ว!</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-4 mt-4 border-t border-slate-100 flex justify-between items-center">
+        <button type="button" onclick="disconnectGoogleSheet()" id="btnDisconnectSheet" class="text-xs text-rose-600 hover:underline hidden font-medium">
+          ตัดการเชื่อมต่อ Google Sheets
+        </button>
+        <button type="button" onclick="closeGoogleSheetModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg ml-auto">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Snapshot Preview & Share -->
+  <div id="snapshotModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50 hidden">
+    <div class="bg-white w-full max-w-lg rounded-2xl p-5 shadow-2xl border border-slate-100 flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <i class="ph-bold ph-image text-indigo-600 text-xl"></i>
+          <div>
+            <h3 class="text-base font-bold text-slate-900 leading-tight">รูปสรุปการทำงานประจำวัน</h3>
+            <p class="text-[11px] text-slate-500">พร้อมแชร์ลง LINE, Slack หรือส่งต่อให้ทีม</p>
+          </div>
+        </div>
+        <button onclick="closeSnapshotModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Preview Image Canvas -->
+      <div class="flex-1 overflow-y-auto my-4 border border-slate-100 rounded-xl bg-slate-50 p-2 flex items-center justify-center min-h-[220px]">
+        <div id="snapshotLoading" class="text-center text-slate-500 py-8 hidden">
+          <i class="ph ph-spinner animate-spin text-3xl text-indigo-600 mb-2 inline-block"></i>
+          <p class="text-xs font-medium">กำลังเรนเดอร์รูปภาพ...</p>
+        </div>
+        <img id="snapshotPreviewImage" class="max-w-full max-h-[55vh] object-contain rounded-lg shadow-sm" alt="Daily Snapshot Preview" />
+      </div>
+
+      <!-- Modal Footer Actions -->
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <span id="snapshotStatusNotice" class="text-xs text-emerald-600 font-medium hidden flex items-center gap-1">
+          <i class="ph-bold ph-check"></i> คัดลอกรูปลง Clipboard แล้ว!
+        </span>
+        <div class="flex items-center gap-2 ml-auto">
+          <button onclick="closeSnapshotModal()" class="px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">ปิด</button>
+          <button onclick="copySnapshotImage()" id="btnCopyImg" class="px-3.5 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg flex items-center gap-1.5 transition border border-indigo-200">
+            <i class="ph-bold ph-copy"></i> คัดลอกรูป
+          </button>
+          <a id="downloadSnapshotLink" download="daily_work_report.png" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg flex items-center gap-1.5 transition shadow-sm">
+            <i class="ph-bold ph-download-simple"></i> บันทึกภาพ (.PNG)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offscreen Container specifically styled for generating high-res Daily Snapshots -->
+  <div id="offscreenReportCard" class="fixed -left-[9999px] top-0 w-[580px] bg-white p-6 rounded-2xl shadow-none text-slate-800 font-sans border border-slate-200">
+    <!-- Header -->
+    <div class="flex items-center justify-between border-b pb-4 border-slate-100">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg">
+          <i class="ph-bold ph-calendar-check"></i>
+        </div>
+        <div>
+          <h2 class="font-bold text-slate-900 text-base leading-tight">Daily Work Log & Timeline</h2>
+          <p id="snapshotCardDate" class="text-xs text-slate-500 font-medium mt-0.5">-</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <span id="snapshotCardTotalHours" class="text-xs font-bold px-3 py-1 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-200 inline-block">ทำจริง: 0 ชม.</span>
+      </div>
+    </div>
+
+    <!-- Overview Stats -->
+    <div class="grid grid-cols-3 gap-2 my-4 text-center">
+      <div class="bg-blue-50/80 p-2.5 rounded-xl border border-blue-100">
+        <p class="text-[11px] text-blue-600 font-medium">แพลนล่วงหน้า</p>
+        <p id="snapshotCountPlan" class="text-lg font-bold text-blue-900">0 รายการ</p>
+      </div>
+      <div class="bg-emerald-50/80 p-2.5 rounded-xl border border-emerald-100">
+        <p class="text-[11px] text-emerald-600 font-medium">บันทึกทำจริง</p>
+        <p id="snapshotCountActual" class="text-lg font-bold text-emerald-900">0 รายการ</p>
+      </div>
+      <div class="bg-amber-50/80 p-2.5 rounded-xl border border-amber-100">
+        <p class="text-[11px] text-amber-600 font-medium">งานด่วน / แก้งาน</p>
+        <p id="snapshotCountUrgent" class="text-lg font-bold text-amber-900">0 รายการ</p>
+      </div>
+    </div>
+
+    <!-- Timeline List in Card -->
+    <div id="snapshotItemsContainer" class="space-y-2">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-lg border text-xs font-semibold bg-emerald-50 border-emerald-200 text-emerald-800">
+    <i id="toastIcon" class="ph-bold ph-check-circle text-base text-emerald-600"></i>
+    <span id="toastMessage">แจ้งเตือน</span>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 hidden">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl border border-slate-100 text-center animate-in fade-in duration-150">
+      <div id="confirmModalIcon" class="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3 text-2xl">
+        <i class="ph-bold ph-warning"></i>
+      </div>
+      <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900 mb-1">ยืนยันการทำรายการ</h3>
+      <p id="confirmModalDesc" class="text-xs text-slate-500 mb-5 leading-relaxed">คุณแน่ใจหรือไม่ที่จะดำเนินการนี้?</p>
+      <div class="flex items-center gap-2 justify-center">
+        <button id="confirmCancelBtn" onclick="closeConfirmDialog()" class="flex-1 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">ยกเลิก</button>
+        <button id="confirmActionBtn" class="flex-1 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-sm">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // App State
+    let today = new Date();
+    let currentViewingDate = new Date();
+    let selectedDateStr = formatDateKey(today);
+    let currentEditingId = null;
+
+    function showConfirmDialog(title, message, onConfirm, isDanger = true) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('confirmModalTitle').innerText = title;
+      document.getElementById('confirmModalDesc').innerText = message;
+      
+      const iconContainer = document.getElementById('confirmModalIcon');
+      const confirmBtn = document.getElementById('confirmActionBtn');
+      
+      if (isDanger) {
+        iconContainer.className = 'w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3 text-2xl';
+        iconContainer.innerHTML = '<i class="ph-bold ph-warning"></i>';
+        confirmBtn.className = 'flex-1 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-sm';
+      } else {
+        iconContainer.className = 'w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3 text-2xl';
+        iconContainer.innerHTML = '<i class="ph-bold ph-question"></i>';
+        confirmBtn.className = 'flex-1 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm';
+      }
+      
+      confirmBtn.onclick = function() {
+        if (typeof onConfirm === 'function') onConfirm();
+        closeConfirmDialog();
+      };
+      
+      modal.classList.remove('hidden');
+    }
+
+    function closeConfirmDialog() {
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toastNotification');
+      const msg = document.getElementById('toastMessage');
+      const icon = document.getElementById('toastIcon');
+      if (!toast) return;
+
+      msg.innerText = message;
+      if (type === 'error') {
+        toast.className = 'fixed bottom-5 right-5 z-50 transform translate-y-0 opacity-100 transition-all duration-300 pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-lg border text-xs font-semibold bg-rose-50 border-rose-200 text-rose-700';
+        icon.className = 'ph-bold ph-warning-circle text-base text-rose-600';
+      } else {
+        toast.className = 'fixed bottom-5 right-5 z-50 transform translate-y-0 opacity-100 transition-all duration-300 pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-lg border text-xs font-semibold bg-emerald-50 border-emerald-200 text-emerald-800';
+        icon.className = 'ph-bold ph-check-circle text-base text-emerald-600';
+      }
+
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3200);
+    }
+
+    // Storage Keys
+    const STORAGE_KEY_LOCATIONS = 'design_work_locations_v2';
+    const STORAGE_KEY_CATEGORIES = 'design_work_categories_v2';
+    const STORAGE_KEY_EVENTS = 'design_work_timeline_events_v2';
+    const STORAGE_KEY_SHEET_URL = 'design_work_google_sheet_url_v2';
+
+    // ตรวจสอบว่า localStorage ใช้งานได้จริงหรือไม่
+    let isLocalStorageSupported = false;
+    try {
+      const testKey = '__design_log_storage_test__';
+      localStorage.setItem(testKey, '1');
+      localStorage.removeItem(testKey);
+      isLocalStorageSupported = true;
+    } catch (e) {
+      isLocalStorageSupported = false;
+    }
+
+    function safeStorageGet(key) {
+      if (isLocalStorageSupported) {
+        try {
+          const val = localStorage.getItem(key);
+          if (val !== null) return JSON.parse(val);
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function safeStorageSet(key, data) {
+      if (isLocalStorageSupported) {
+        try {
+          localStorage.setItem(key, JSON.stringify(data));
+        } catch (err) {
+          console.error("Failed to save to localStorage:", err);
+        }
+      }
+    }
+
+    // Google Apps Script Web App URL ค่าเริ่มต้น
+    const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyZsThCBrTc3RriRiaHEnbo70K4qC47yEVjsCnmLtLyaxHTFRImmECb8AEswLD8eXxI/exec';
+    let googleSheetUrl = safeStorageGet(STORAGE_KEY_SHEET_URL) || DEFAULT_GOOGLE_SHEET_URL;
+
+    const DEFAULT_LOCATIONS = [
+      '🏢 Office (ออฟฟิศ)',
+      '🏠 WFH (บ้าน)',
+      '📍 On-site (หน้างาน/ลูกค้า)',
+      '☕ Café (ร้านกาแฟ)',
+      '🎨 Photo Studio'
+    ];
+
+    const DEFAULT_CATEGORIES = [
+      '🎨 Key Visual / Artwork',
+      '📱 UI/UX & Web',
+      '👀 แก้งาน (Revision)',
+      '💬 บรีฟ / ประชุม',
+      '⚡ งานด่วนแทรก',
+      '📁 จัดเตรียม Asset'
+    ];
+
+    let locations = safeStorageGet(STORAGE_KEY_LOCATIONS);
+    if (!Array.isArray(locations)) {
+      locations = [...DEFAULT_LOCATIONS];
+      safeStorageSet(STORAGE_KEY_LOCATIONS, locations);
+    }
+
+    let categories = safeStorageGet(STORAGE_KEY_CATEGORIES);
+    if (!Array.isArray(categories)) {
+      categories = [...DEFAULT_CATEGORIES];
+      safeStorageSet(STORAGE_KEY_CATEGORIES, categories);
+    }
+
+    let timelineEvents = safeStorageGet(STORAGE_KEY_EVENTS);
+    if (!Array.isArray(timelineEvents)) {
+      timelineEvents = [];
+      safeStorageSet(STORAGE_KEY_EVENTS, timelineEvents);
+    }
+
+    function saveEventsToStorage() {
+      safeStorageSet(STORAGE_KEY_EVENTS, timelineEvents);
+    }
+
+    function saveLocationsToStorage() {
+      safeStorageSet(STORAGE_KEY_LOCATIONS, locations);
+    }
+
+    function saveCategoriesToStorage() {
+      safeStorageSet(STORAGE_KEY_CATEGORIES, categories);
+    }
+
+    // Helpers
+    function formatDateKey(dateObj) {
+      const year = dateObj.getFullYear();
+      const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const day = String(dateObj.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatThaiDate(dateStr) {
+      const [year, month, day] = dateStr.split('-');
+      const d = new Date(year, month - 1, day);
+      const thaiMonths = [
+        'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+        'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
+      ];
+      const thaiDays = ['วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'];
+      return `${thaiDays[d.getDay()]}ที่ ${parseInt(day)} ${thaiMonths[d.getMonth()]} ${parseInt(year) + 543}`;
+    }
+
+    function formatTimeLabel(hourDecimal) {
+      const h = Math.floor(hourDecimal);
+      const m = Math.round((hourDecimal - h) * 60);
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    // Mobile View Toggle
+    function switchMobileView(view) {
+      const secCal = document.getElementById('sectionCal');
+      const secTimeline = document.getElementById('sectionTimeline');
+      const tabCal = document.getElementById('tabBtnCal');
+      const tabTimeline = document.getElementById('tabBtnTimeline');
+
+      if (view === 'cal') {
+        secCal.classList.remove('hidden');
+        secTimeline.classList.add('hidden');
+        tabCal.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center gap-1.5 border border-blue-200';
+        tabTimeline.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center gap-1.5';
+      } else {
+        secCal.classList.add('hidden');
+        secTimeline.classList.remove('hidden');
+        tabTimeline.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center gap-1.5 border border-blue-200';
+        tabCal.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center gap-1.5';
+      }
+    }
+
+    // Location Management
+    function setupLocationSelect(selectedVal = '') {
+      const select = document.getElementById('entryLocation');
+      select.innerHTML = '';
+      locations.forEach(loc => {
+        const opt = new Option(loc, loc);
+        select.add(opt);
+      });
+      if (selectedVal && locations.includes(selectedVal)) {
+        select.value = selectedVal;
+      }
+    }
+
+    function openLocationManager() {
+      renderLocationList();
+      document.getElementById('locationManagerModal').classList.remove('hidden');
+    }
+
+    function closeLocationManager() {
+      document.getElementById('locationManagerModal').classList.add('hidden');
+      setupLocationSelect();
+    }
+
+    function renderLocationList() {
+      const container = document.getElementById('locationListContainer');
+      container.innerHTML = '';
+
+      locations.forEach((loc, index) => {
+        const item = document.createElement('div');
+        item.className = 'flex items-center justify-between p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-700';
+        item.innerHTML = `
+          <span class="font-medium flex items-center gap-1.5">
+            <i class="ph-bold ph-map-pin text-slate-400"></i> ${loc}
+          </span>
+          <button onclick="removeLocation(${index})" class="text-slate-400 hover:text-rose-500 p-1">
+            <i class="ph-bold ph-trash"></i>
+          </button>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function addNewLocation() {
+      const input = document.getElementById('newLocationInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!locations.includes(val)) {
+        locations.push(val);
+        saveLocationsToStorage();
+        renderLocationList();
+        setupLocationSelect(val);
+      }
+      input.value = '';
+    }
+
+    function removeLocation(index) {
+      locations.splice(index, 1);
+      saveLocationsToStorage();
+      renderLocationList();
+      setupLocationSelect();
+    }
+
+    // Category Management
+    function setupCategorySelect(selectedVal = '') {
+      const select = document.getElementById('entryCategory');
+      select.innerHTML = '';
+      categories.forEach(cat => {
+        const opt = new Option(cat, cat);
+        select.add(opt);
+      });
+      if (selectedVal && categories.includes(selectedVal)) {
+        select.value = selectedVal;
+      }
+    }
+
+    function openCategoryManager() {
+      renderCategoryList();
+      document.getElementById('categoryManagerModal').classList.remove('hidden');
+    }
+
+    function closeCategoryManager() {
+      document.getElementById('categoryManagerModal').classList.add('hidden');
+      setupCategorySelect();
+    }
+
+    function renderCategoryList() {
+      const container = document.getElementById('categoryListContainer');
+      container.innerHTML = '';
+
+      categories.forEach((cat, index) => {
+        const item = document.createElement('div');
+        item.className = 'flex items-center justify-between p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-700';
+        item.innerHTML = `
+          <span class="font-medium flex items-center gap-1.5">
+            <i class="ph-bold ph-tag text-slate-400"></i> ${cat}
+          </span>
+          <button onclick="removeCategory(${index})" class="text-slate-400 hover:text-rose-500 p-1">
+            <i class="ph-bold ph-trash"></i>
+          </button>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function addNewCategory() {
+      const input = document.getElementById('newCategoryInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!categories.includes(val)) {
+        categories.push(val);
+        saveCategoriesToStorage();
+        renderCategoryList();
+        setupCategorySelect(val);
+      }
+      input.value = '';
+    }
+
+    function removeCategory(index) {
+      categories.splice(index, 1);
+      saveCategoriesToStorage();
+      renderCategoryList();
+      setupCategorySelect();
+    }
+
+    // Initialize Hours Dropdown
+    function setupTimeSelects() {
+      const startSelect = document.getElementById('entryStart');
+      const endSelect = document.getElementById('entryEnd');
+      startSelect.innerHTML = '';
+      endSelect.innerHTML = '';
+
+      for (let h = 8; h <= 20; h += 0.5) {
+        const timeText = formatTimeLabel(h);
+        const optStart = new Option(timeText, h);
+        const optEnd = new Option(timeText, h);
+        startSelect.add(optStart);
+        endSelect.add(optEnd);
+      }
+      startSelect.value = "9";
+      endSelect.value = "11";
+    }
+
+    // Render Calendar Month
+    function renderCalendar() {
+      const monthYearTitle = document.getElementById('calendarMonthYear');
+      const grid = document.getElementById('calendarDaysGrid');
+      grid.innerHTML = '';
+
+      const thaiFullMonths = [
+        'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+        'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+      ];
+
+      const year = currentViewingDate.getFullYear();
+      const month = currentViewingDate.getMonth();
+
+      monthYearTitle.innerText = `${thaiFullMonths[month]} ${year + 543}`;
+
+      const firstDayIndex = new Date(year, month, 1).getDay();
+      const totalDays = new Date(year, month + 1, 0).getDate();
+      const prevMonthDays = new Date(year, month, 0).getDate();
+
+      // Empty / Previous month trailing days
+      for (let i = firstDayIndex - 1; i >= 0; i--) {
+        const d = prevMonthDays - i;
+        const cell = document.createElement('div');
+        cell.className = 'h-10 sm:h-11 rounded-xl flex flex-col items-center justify-center text-slate-300 text-xs select-none';
+        cell.innerText = d;
+        grid.appendChild(cell);
+      }
+
+      // Current Month Days
+      const todayStr = formatDateKey(today);
+
+      for (let d = 1; d <= totalDays; d++) {
+        const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isToday = dateKey === todayStr;
+        const isSelected = dateKey === selectedDateStr;
+
+        const dayEvents = timelineEvents.filter(e => e.date === dateKey);
+        const hasPlan = dayEvents.some(e => e.type === 'plan');
+        const hasActual = dayEvents.some(e => e.type === 'actual');
+        const hasUrgent = dayEvents.some(e => (e.category && (e.category.includes('ด่วน') || e.category.includes('แก้งาน') || e.category.includes('Revision'))));
+
+        const btn = document.createElement('button');
+        btn.onclick = () => selectDate(dateKey);
+        btn.className = `h-10 sm:h-11 rounded-xl flex flex-col items-center justify-center relative transition ${
+          isSelected 
+            ? 'bg-blue-600 text-white font-bold shadow-sm shadow-blue-500/40' 
+            : isToday 
+              ? 'bg-blue-50 text-blue-700 font-bold border border-blue-200' 
+              : 'hover:bg-slate-100 text-slate-700'
+        }`;
+
+        btn.innerHTML = `
+          <span>${d}</span>
+          <div class="flex gap-0.5 mt-0.5">
+            ${hasPlan ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-blue-500'}"></span>` : ''}
+            ${hasActual ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-emerald-300' : 'bg-emerald-500'}"></span>` : ''}
+            ${hasUrgent ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-amber-300' : 'bg-amber-500'}"></span>` : ''}
+          </div>
+        `;
+
+        grid.appendChild(btn);
+      }
+    }
+
+    // Change Month
+    function changeMonth(direction) {
+      currentViewingDate.setMonth(currentViewingDate.getMonth() + direction);
+      renderCalendar();
+    }
+
+    function goToToday() {
+      currentViewingDate = new Date(today);
+      selectedDateStr = formatDateKey(today);
+      renderCalendar();
+      renderSelectedDay();
+    }
+
+    function selectDate(dateStr) {
+      selectedDateStr = dateStr;
+      renderCalendar();
+      renderSelectedDay();
+    }
+
+    // Render Timeline & Day Card
+    function renderSelectedDay() {
+      document.getElementById('selectedDateTitle').innerText = formatThaiDate(selectedDateStr);
+
+      const dayEvents = timelineEvents.filter(e => e.date === selectedDateStr);
+
+      // Calculate Total Actual Hours
+      const actualEvents = dayEvents.filter(e => e.type === 'actual');
+      const totalActualHours = actualEvents.reduce((acc, curr) => acc + (curr.endHour - curr.startHour), 0);
+      document.getElementById('dayTotalHours').innerText = `ทำจริง: ${totalActualHours.toFixed(1)} ชม.`;
+
+      // Render Day Task Summary list on Left Card
+      const summaryContainer = document.getElementById('dayTaskSummaryList');
+      summaryContainer.innerHTML = '';
+
+      if (dayEvents.length === 0) {
+        summaryContainer.innerHTML = `
+          <div class="py-8 text-center text-slate-400">
+            <i class="ph-thin ph-notepad text-4xl mb-1 inline-block"></i>
+            <p class="text-xs">ยังไม่มีงานที่แพลนหรือบันทึกในวันนี้</p>
+            <button onclick="openModal('plan')" class="mt-2 text-xs font-medium text-blue-600 hover:underline">+ เพิ่มแพลนงาน</button>
+          </div>
+        `;
+      } else {
+        dayEvents.sort((a, b) => a.startHour - b.startHour).forEach(ev => {
+          const item = document.createElement('div');
+          item.className = `p-3 rounded-xl border text-xs flex items-start justify-between gap-2 cursor-pointer transition hover:shadow-xs ${
+            ev.type === 'plan' 
+              ? 'bg-blue-50/50 border-blue-100 hover:bg-blue-50' 
+              : 'bg-emerald-50/50 border-emerald-100 hover:bg-emerald-50'
+          }`;
+
+          const badgeColor = ev.type === 'plan' ? 'text-blue-700 bg-blue-100' : 'text-emerald-700 bg-emerald-100';
+
+          item.innerHTML = `
+            <div class="flex-1 min-w-0" onclick="editEvent('${ev.id}')">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${badgeColor}">
+                  ${ev.type === 'plan' ? 'แพลนล่วงหน้า' : 'ทำจริง'}
+                </span>
+                <span class="text-slate-500 font-medium">${formatTimeLabel(ev.startHour)} - ${formatTimeLabel(ev.endHour)}</span>
+                ${ev.location ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-slate-200/80 text-slate-700 font-medium flex items-center gap-0.5"><i class="ph-bold ph-map-pin"></i> ${ev.location}</span>` : ''}
+              </div>
+              <p class="font-bold text-slate-800 text-sm break-words">${ev.title}</p>
+              ${ev.notes ? `<p class="text-slate-500 mt-1 italic text-[11px] break-words">${ev.notes}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="editEvent('${ev.id}')" title="แก้ไข" class="text-slate-400 hover:text-blue-600 p-1">
+                <i class="ph-bold ph-pencil-simple text-sm"></i>
+              </button>
+              <button onclick="deleteEvent('${ev.id}')" title="ลบ" class="text-slate-400 hover:text-rose-500 p-1">
+                <i class="ph-bold ph-trash text-sm"></i>
+              </button>
+            </div>
+          `;
+          summaryContainer.appendChild(item);
+        });
+      }
+
+      // Render Timeline Slots (Right Side)
+      renderTimelineSlots(dayEvents);
+    }
+
+    function renderTimelineSlots(dayEvents) {
+      const container = document.getElementById('timelineHoursRows');
+      container.innerHTML = '';
+
+      const startH = 8;
+      const endH = 20;
+
+      for (let h = startH; h < endH; h++) {
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-12 gap-2 border-b border-slate-100 relative time-slot';
+
+        row.innerHTML = `
+          <div class="col-span-2 text-center text-xs font-semibold text-slate-400 pt-1 border-r border-slate-100 pr-2">
+            ${String(h).padStart(2, '0')}:00
+          </div>
+          <div class="col-span-5 relative" id="plan-slot-${h}"></div>
+          <div class="col-span-5 relative" id="actual-slot-${h}"></div>
+        `;
+        container.appendChild(row);
+      }
+
+      const rowHeight = 64; // height of each hour slot in px
+
+      dayEvents.forEach(ev => {
+        const duration = ev.endHour - ev.startHour;
+        const topOffset = (ev.startHour - startH) * rowHeight;
+        const height = duration * rowHeight;
+
+        const isPlan = ev.type === 'plan';
+
+        let bgClass = isPlan 
+          ? 'bg-blue-100/95 border-l-4 border-blue-500 text-blue-950' 
+          : 'bg-emerald-100/95 border-l-4 border-emerald-500 text-emerald-950';
+
+        if (ev.category && ev.category.includes('ด่วน')) {
+          bgClass = 'bg-rose-100/95 border-l-4 border-rose-500 text-rose-950';
+        } else if (ev.category && (ev.category.includes('แก้งาน') || ev.category.includes('Revision'))) {
+          bgClass = 'bg-amber-100/95 border-l-4 border-amber-500 text-amber-950';
+        }
+
+        const block = document.createElement('div');
+        block.className = `absolute left-0 right-1.5 md:right-2 p-1.5 md:p-2 rounded-lg text-xs shadow-xs overflow-hidden transition hover:shadow-md cursor-pointer flex flex-col justify-between ${bgClass}`;
+        block.style.top = `${topOffset}px`;
+        block.style.height = `${Math.max(height - 4, 30)}px`;
+        block.style.zIndex = 5;
+        block.onclick = () => editEvent(ev.id);
+
+        block.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between text-[10px] md:text-[11px] font-bold opacity-80 mb-0.5">
+              <span>${formatTimeLabel(ev.startHour)} - ${formatTimeLabel(ev.endHour)}</span>
+              <span class="text-[9px] md:text-[10px] font-semibold truncate max-w-[80px]">${ev.category || ''}</span>
+            </div>
+            <div class="font-semibold text-xs leading-tight line-clamp-2">${ev.title}</div>
+            ${ev.location ? `<div class="mt-0.5 text-[10px] opacity-80 flex items-center gap-0.5"><i class="ph-bold ph-map-pin"></i> <span class="truncate">${ev.location}</span></div>` : ''}
+          </div>
+          ${ev.notes ? `<div class="text-[10px] opacity-75 truncate mt-1 hidden sm:block">${ev.notes}</div>` : ''}
+        `;
+
+        const parentSlot = document.getElementById(isPlan ? `plan-slot-${Math.floor(ev.startHour)}` : `actual-slot-${Math.floor(ev.startHour)}`);
+        if (parentSlot) {
+          block.style.top = `${(ev.startHour % 1) * rowHeight}px`;
+          parentSlot.appendChild(block);
+        }
+      });
+    }
+
+    // Modal Operations (Add & Edit)
+    function openModal(defaultType = 'plan') {
+      currentEditingId = null;
+      const modal = document.getElementById('eventModal');
+      document.getElementById('entryType').value = defaultType;
+      document.getElementById('modalTitle').innerText = defaultType === 'plan' ? '🗓️ แพลนงานออกแบบล่วงหน้า' : '⏱️ บันทึกเวลาที่ทำจริง';
+      document.getElementById('modalSubmitBtn').innerText = 'บันทึกลงระบบ';
+      document.getElementById('modalDeleteBtn').classList.add('hidden');
+
+      document.getElementById('entryDate').value = selectedDateStr;
+      document.getElementById('entryTitle').value = '';
+      document.getElementById('entryNotes').value = '';
+      document.getElementById('entryStart').value = "9";
+      document.getElementById('entryEnd').value = "11";
+      setupLocationSelect();
+      setupCategorySelect();
+      
+      document.getElementById('entryStatus').value = defaultType === 'plan' ? 'planned' : 'completed';
+      modal.classList.remove('hidden');
+    }
+
+    function editEvent(id) {
+      const ev = timelineEvents.find(e => e.id === id);
+      if (!ev) return;
+
+      currentEditingId = id;
+      const modal = document.getElementById('eventModal');
+      document.getElementById('modalTitle').innerText = `✏️ แก้ไข: ${ev.type === 'plan' ? 'แพลนล่วงหน้า' : 'บันทึกทำจริง'}`;
+      document.getElementById('modalSubmitBtn').innerText = 'บันทึกการแก้ไข';
+      document.getElementById('modalDeleteBtn').classList.remove('hidden');
+
+      document.getElementById('entryType').value = ev.type;
+      document.getElementById('entryDate').value = ev.date;
+      document.getElementById('entryTitle').value = ev.title;
+      setupLocationSelect(ev.location);
+      setupCategorySelect(ev.category);
+      document.getElementById('entryStart').value = ev.startHour;
+      document.getElementById('entryEnd').value = ev.endHour;
+      document.getElementById('entryStatus').value = ev.status || (ev.type === 'plan' ? 'planned' : 'completed');
+      document.getElementById('entryNotes').value = ev.notes || '';
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('eventModal').classList.add('hidden');
+      currentEditingId = null;
+    }
+
+    function saveEntry(e) {
+      e.preventDefault();
+      const type = document.getElementById('entryType').value;
+      const date = document.getElementById('entryDate').value;
+      const title = document.getElementById('entryTitle').value;
+      const location = document.getElementById('entryLocation').value;
+      const startHour = parseFloat(document.getElementById('entryStart').value);
+      const endHour = parseFloat(document.getElementById('entryEnd').value);
+      const category = document.getElementById('entryCategory').value;
+      const status = document.getElementById('entryStatus').value;
+      const notes = document.getElementById('entryNotes').value;
+
+      if (endHour <= startHour) {
+        const timeBox = document.getElementById('entryEnd');
+        timeBox.focus();
+        timeBox.classList.add('border-rose-500');
+        showToast('เวลาสิ้นสุดต้องมากกว่าเวลาเริ่มต้น', 'error');
+        setTimeout(() => timeBox.classList.remove('border-rose-500'), 2000);
+        return;
+      }
+
+      if (currentEditingId) {
+        const index = timelineEvents.findIndex(item => item.id === currentEditingId);
+        if (index !== -1) {
+          timelineEvents[index] = {
+            ...timelineEvents[index],
+            type,
+            date,
+            title,
+            location,
+            startHour,
+            endHour,
+            category,
+            status,
+            notes
+          };
+        }
+        showToast('แก้ไขข้อมูลเรียบร้อยแล้ว');
+      } else {
+        const newEvent = {
+          id: Date.now().toString() + '_' + Math.random().toString(36).substr(2, 5),
+          date,
+          type,
+          title,
+          location,
+          startHour,
+          endHour,
+          category,
+          status,
+          notes
+        };
+        timelineEvents.push(newEvent);
+        showToast('เพิ่มรายการใหม่แล้ว');
+      }
+
+      saveEventsToStorage();
+      closeModal();
+
+      // Cloud Sync to Google Sheets
+      if (googleSheetUrl) {
+        const itemToSync = currentEditingId 
+          ? timelineEvents.find(e => e.id === currentEditingId)
+          : timelineEvents[timelineEvents.length - 1];
+        if (itemToSync) syncEventToGoogleSheet(itemToSync, false);
+      }
+
+      if (selectedDateStr !== date) {
+        selectedDateStr = date;
+        const [y, m, d] = date.split('-').map(Number);
+        currentViewingDate = new Date(y, m - 1, d);
+      }
+
+      renderCalendar();
+      renderSelectedDay();
+    }
+
+    function deleteEvent(id) {
+      showConfirmDialog(
+        'ยืนยันการลบรายการ',
+        'ต้องการลบรายการนี้ออกจากระบบหรือไม่?',
+        () => {
+          timelineEvents = timelineEvents.filter(e => e.id !== id);
+          saveEventsToStorage();
+          renderCalendar();
+          renderSelectedDay();
+          showToast('ลบรายการเรียบร้อยแล้ว');
+
+          if (googleSheetUrl) {
+            syncEventToGoogleSheet({ id: id }, true);
+          }
+        }
+      );
+    }
+
+    function deleteCurrentEditingEvent() {
+      if (currentEditingId) {
+        const idToDelete = currentEditingId;
+        showConfirmDialog(
+          'ยืนยันการลบรายการ',
+          'ต้องการลบรายการที่กำลังแก้ไขนี้ใช่หรือไม่?',
+          () => {
+            timelineEvents = timelineEvents.filter(e => e.id !== idToDelete);
+            saveEventsToStorage();
+            closeModal();
+            renderCalendar();
+            renderSelectedDay();
+            showToast('ลบรายการสำเร็จ');
+
+            if (googleSheetUrl) {
+              syncEventToGoogleSheet({ id: idToDelete }, true);
+            }
+          }
+        );
+      }
+    }
+
+    // ==========================================
+    // GOOGLE SHEETS CLOUD INTEGRATION SYSTEM
+    // ==========================================
+    function openGoogleSheetModal() {
+      document.getElementById('googleSheetUrlInput').value = googleSheetUrl;
+      updateCloudStatusUI();
+      document.getElementById('googleSheetModal').classList.remove('hidden');
+    }
+
+    function closeGoogleSheetModal() {
+      document.getElementById('googleSheetModal').classList.add('hidden');
+    }
+
+    function toggleSetupGuide() {
+      const content = document.getElementById('setupGuideContent');
+      const caret = document.getElementById('guideCaret');
+      content.classList.toggle('hidden');
+      caret.classList.toggle('rotate-180');
+    }
+
+    function updateCloudStatusUI() {
+      const dot = document.getElementById('cloudStatusDot');
+      const icon = document.getElementById('cloudStatusIcon');
+      const label = document.getElementById('modalStatusLabel');
+      const sub = document.getElementById('modalStatusSub');
+      const badge = document.getElementById('modalStatusBadge');
+      const btnDisconnect = document.getElementById('btnDisconnectSheet');
+      const actionsContainer = document.getElementById('syncActionButtons');
+
+      if (googleSheetUrl) {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shadow-xs';
+        if (icon) icon.className = 'ph-bold ph-cloud-check text-base text-emerald-600';
+        if (label) label.innerText = 'เชื่อมต่อกับ Google Sheets แล้ว';
+        if (sub) sub.innerText = 'ข้อมูลจะถูกซิงค์บันทึกขึ้น Cloud อัตโนมัติทุกครั้ง';
+        if (badge) badge.className = 'w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-emerald-100';
+        if (btnDisconnect) btnDisconnect.classList.remove('hidden');
+
+        if (actionsContainer) {
+          actionsContainer.innerHTML = `
+            <button onclick="pullFromGoogleSheets()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 transition flex items-center gap-1 border border-blue-200">
+              <i class="ph-bold ph-arrow-down"></i> ดึงข้อมูล
+            </button>
+            <button onclick="pushAllToGoogleSheets()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition flex items-center gap-1">
+              <i class="ph-bold ph-arrow-up"></i> ส่งข้อมูลขึ้นชีต
+            </button>
+          `;
+        }
+      } else {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-300';
+        if (icon) icon.className = 'ph-bold ph-cloud text-base text-slate-400';
+        if (label) label.innerText = 'ยังไม่ได้เชื่อมต่อ Google Sheets';
+        if (sub) sub.innerText = 'ข้อมูลปัจจุบันถูกบันทึกในแคชเครื่องนี้เท่านั้น';
+        if (badge) badge.className = 'w-3 h-3 rounded-full bg-slate-300';
+        if (btnDisconnect) btnDisconnect.classList.add('hidden');
+
+        if (actionsContainer) {
+          actionsContainer.innerHTML = '';
+        }
+      }
+    }
+
+    async function saveAndConnectGoogleSheet() {
+      const urlInput = document.getElementById('googleSheetUrlInput');
+      const rawUrl = urlInput.value.trim();
+
+      if (!rawUrl) {
+        showToast('กรุณากรอก Web App URL ของ Google Sheets', 'error');
+        return;
+      }
+
+      if (!rawUrl.startsWith('https://script.google.com/macros/s/')) {
+        showToast('URL ไม่ถูกต้อง ต้องขึ้นต้นด้วย https://script.google.com/macros/s/', 'error');
+        return;
+      }
+
+      const saveBtn = document.getElementById('btnSaveSheetUrl');
+      saveBtn.innerHTML = '<i class="ph ph-spinner animate-spin"></i> กำลังเชื่อมต่อ...';
+      saveBtn.disabled = true;
+
+      try {
+        const separator = rawUrl.includes('?') ? '&' : '?';
+        const res = await fetch(rawUrl + separator + 'action=test&t=' + Date.now());
+        const data = await res.json();
+
+        if (data && data.success) {
+          googleSheetUrl = rawUrl;
+          safeStorageSet(STORAGE_KEY_SHEET_URL, googleSheetUrl);
+          updateCloudStatusUI();
+          showToast('เชื่อมต่อกับ Google Sheets สำเร็จเรียบร้อย!');
+
+          showConfirmDialog(
+            'ซิงค์ข้อมูลกับ Google Sheets',
+            'เชื่อมต่อสำเร็จแล้ว! คุณต้องการดึงข้อมูลจาก Google Sheets ลงมา หรือต้องการส่งข้อมูลในหน้านี้ขึ้นไปบันทึก?',
+            () => pullFromGoogleSheets(),
+            false
+          );
+        } else {
+          throw new Error(data.error || 'การเชื่อมต่อไม่สำเร็จ');
+        }
+      } catch (err) {
+        console.error('Google Sheets test failed:', err);
+        showToast('ไม่สามารถเชื่อมต่อได้ ตรวจสอบว่าตั้งค่า Who has access เป็น Anyone แล้วหรือยัง', 'error');
+      } finally {
+        saveBtn.innerHTML = '<i class="ph-bold ph-plugs-connected"></i> เชื่อมต่อ';
+        saveBtn.disabled = false;
+      }
+    }
+
+    function disconnectGoogleSheet() {
+      showConfirmDialog(
+        'ตัดการเชื่อมต่อ Google Sheets',
+        'ต้องการยกเลิกการเชื่อมต่อใช่หรือไม่? (ข้อมูลใน Google Sheet จะไม่ถูกลบ)',
+        () => {
+          googleSheetUrl = '';
+          safeStorageSet(STORAGE_KEY_SHEET_URL, '');
+          document.getElementById('googleSheetUrlInput').value = '';
+          updateCloudStatusUI();
+          showToast('ตัดการเชื่อมต่อเรียบร้อย');
+        }
+      );
+    }
+
+    // Pull events and settings from Google Sheets
+    async function pullFromGoogleSheets(silent = false) {
+      if (!googleSheetUrl) return;
+      if (!silent) showToast('กำลังดึงข้อมูลจาก Google Sheets...');
+
+      try {
+        const separator = googleSheetUrl.includes('?') ? '&' : '?';
+        const res = await fetch(googleSheetUrl + separator + 'action=getAll&t=' + Date.now());
+        const data = await res.json();
+
+        if (data && data.success) {
+          if (Array.isArray(data.events)) {
+            if (data.events.length > 0) {
+              timelineEvents = data.events;
+              saveEventsToStorage();
+            } else if (timelineEvents.length > 0) {
+              pushAllToGoogleSheets();
+            }
+          }
+          if (data.settings) {
+            if (Array.isArray(data.settings.categories) && data.settings.categories.length > 0) {
+              categories = data.settings.categories;
+              saveCategoriesToStorage();
+              setupCategorySelect();
+            }
+            if (Array.isArray(data.settings.locations) && data.settings.locations.length > 0) {
+              locations = data.settings.locations;
+              saveLocationsToStorage();
+              setupLocationSelect();
+            }
+          }
+          renderCalendar();
+          renderSelectedDay();
+          if (!silent) showToast(`ดึงข้อมูลสำเร็จ (${timelineEvents.length} รายการ)`);
+        }
+      } catch (err) {
+        console.error('Pull failed:', err);
+        if (!silent) showToast('ไม่สามารถดึงข้อมูลจาก Google Sheets ได้', 'error');
+      }
+    }
+
+    // Push all events and settings to Google Sheets
+    async function pushAllToGoogleSheets() {
+      if (!googleSheetUrl) return;
+      showToast('กำลังส่งข้อมูลขึ้น Google Sheets...');
+
+      try {
+        await fetch(googleSheetUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'syncAll',
+            events: timelineEvents,
+            categories: categories,
+            locations: locations
+          })
+        });
+        showToast('ส่งข้อมูลทั้งหมดขึ้น Google Sheets สำเร็จแล้ว');
+      } catch (err) {
+        console.error('Push all failed:', err);
+        showToast('เกิดข้อผิดพลาดในการส่งข้อมูลขึ้น Google Sheets', 'error');
+      }
+    }
+
+    // Sync a single event on add/edit/delete
+    async function syncEventToGoogleSheet(eventData, isDelete = false) {
+      if (!googleSheetUrl) return;
+
+      try {
+        await fetch(googleSheetUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: isDelete ? 'deleteEvent' : 'saveEvent',
+            event: eventData,
+            id: eventData.id
+          })
+        });
+      } catch (err) {
+        console.warn('Silent sync error to Google Sheets:', err);
+      }
+    }
+
+    function copyAppsScriptCodeFromApp() {
+      const code = `function doGet(e){return handleRequest(e)}function doPost(e){return handleRequest(e)}function handleRequest(e){var t=LockService.getScriptLock();t.tryLock(1e4);try{var n=SpreadsheetApp.getActiveSpreadsheet(),r=getOrCreateSheet(n,"Events",["id","date","type","startHour","endHour","title","category","location","status","notes"]),a=getOrCreateSheet(n,"Settings",["key","value"]),o=e.parameter&&e.parameter.action||"",s={};if(e.postData&&e.postData.contents)try{s=JSON.parse(e.postData.contents),s.action&&(o=s.action)}catch(e){}var i={success:!0};return"test"===o?i.message="Connected!":"getAll"===o||"load"===o?(i.events=getAllEvents(r),i.settings=getSettings(a)):"saveEvent"===o?saveOrUpdateEvent(r,s.event||s):"deleteEvent"===o?deleteEventRow(r,s.id||e.parameter&&e.parameter.id):"syncAll"===o?(s.events&&Array.isArray(s.events)&&setAllEvents(r,s.events),(s.categories||s.locations)&&saveSettings(a,s.categories,s.locations),i.message="Synced all"):(i.events=getAllEvents(r),i.settings=getSettings(a)),ContentService.createTextOutput(JSON.stringify(i)).setMimeType(ContentService.MimeType.JSON)}catch(e){return ContentService.createTextOutput(JSON.stringify({success:!1,error:e.toString()})).setMimeType(ContentService.MimeType.JSON)}finally{t.releaseLock()}}function getOrCreateSheet(e,t,n){var r=e.getSheetByName(t);return r||(r=e.insertSheet(t),r.appendRow(n),r.getRange(1,1,1,n.length).setFontWeight("bold").setBackground("#f1f5f9"),r.setFrozenRows(1)),r}function getAllEvents(e){var t=e.getDataRange().getValues();if(t.length<=1)return[];for(var n=t[0],r=[],a=1;a<t.length;a++){for(var o=t[a],s={},i=0;i<n.length;i++){var c=n[i],l=o[i];if("date"===c&&l instanceof Date){var u=l.getFullYear(),g=String(l.getMonth()+1).padStart(2,"0"),d=String(l.getDate()).padStart(2,"0");l=u+"-"+g+"-"+d}s[c]=l}s.id&&r.push(s)}return r}function saveOrUpdateEvent(e,t){if(t&&t.id){for(var n=e.getDataRange().getValues(),r=-1,a=1;a<n.length;a++)if(String(n[a][0])===String(t.id)){r=a+1;break}var o=[String(t.id),String(t.date||""),String(t.type||"plan"),parseFloat(t.startHour)||0,parseFloat(t.endHour)||0,String(t.title||""),String(t.category||""),String(t.location||""),String(t.status||""),String(t.notes||"")];r>0?e.getRange(r,1,1,o.length).setValues([o]):e.appendRow(o)}}function deleteEventRow(e,t){if(t)for(var n=e.getDataRange().getValues(),r=1;r<n.length;r++)if(String(n[r][0])===String(t)){e.deleteRow(r+1);break}}function setAllEvents(e,t){var n=e.getLastRow();if(n>1&&e.deleteRows(2,n-1),t&&0!==t.length){var r=t.map((function(e){return[String(e.id),String(e.date||""),String(e.type||"plan"),parseFloat(e.startHour)||0,parseFloat(e.endHour)||0,String(e.title||""),String(e.category||""),String(e.location||""),String(e.status||""),String(e.notes||"")]}));e.getRange(2,1,r.length,r[0].length).setValues(r)}}function getSettings(e){for(var t=e.getDataRange().getValues(),n={categories:[],locations:[]},r=1;r<t.length;r++){var a=t[r][0],o=t[r][1];if("categories"===a&&o)try{n.categories=JSON.parse(o)}catch(e){}else if("locations"===a&&o)try{n.locations=JSON.parse(o)}catch(e){}}return n}function saveSettings(e,t,n){var r=e.getLastRow();r>1&&e.deleteRows(2,r-1);var a=[];t&&Array.isArray(t)&&a.push(["categories",JSON.stringify(t)]),n&&Array.isArray(n)&&a.push(["locations",JSON.stringify(n)]),a.length>0&&e.getRange(2,1,a.length,2).setValues(a)}`;
+
+      const temp = document.createElement('textarea');
+      temp.value = code;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+
+      const notice = document.getElementById('copyCodeNotice');
+      notice.classList.remove('hidden');
+      setTimeout(() => notice.classList.add('hidden'), 3500);
+      showToast('คัดลอกโค้ด Apps Script สำเร็จ');
+    }
+
+    // ==========================================
+    // BACKUP & IMPORT SYSTEM
+    // ==========================================
+    function exportFullBackupJSON() {
+      const backupData = {
+        version: '2.0',
+        exportDate: new Date().toISOString(),
+        timelineEvents: timelineEvents,
+        categories: categories,
+        locations: locations
+      };
+
+      const jsonStr = JSON.stringify(backupData, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `backup_design_log_${formatDateKey(today)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('สำรองข้อมูล JSON เรียบร้อยแล้ว');
+    }
+
+    function triggerImportFile() {
+      document.getElementById('importFileInput').click();
+    }
+
+    function handleFileImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          
+          let importedEvents = [];
+          let importedCategories = [];
+          let importedLocations = [];
+
+          if (parsed.timelineEvents && Array.isArray(parsed.timelineEvents)) {
+            importedEvents = parsed.timelineEvents;
+            importedCategories = parsed.categories || [];
+            importedLocations = parsed.locations || [];
+          } else if (Array.isArray(parsed)) {
+            importedEvents = parsed;
+          } else {
+            throw new Error("รูปแบบไฟล์ไม่ถูกต้อง");
+          }
+
+          if (importedEvents.length === 0) {
+            showToast("ไม่พบรายการข้อมูลงานในไฟล์นี้", "error");
+            event.target.value = '';
+            return;
+          }
+
+          showConfirmDialog(
+            'นำเข้าข้อมูล (Import)',
+            `พบข้อมูลงาน ${importedEvents.length} รายการ ต้องการเขียนทับข้อมูลทั้งหมดใช่หรือไม่?`,
+            () => {
+              timelineEvents = importedEvents;
+              if (importedCategories.length > 0) categories = importedCategories;
+              if (importedLocations.length > 0) locations = importedLocations;
+              
+              saveEventsToStorage();
+              saveCategoriesToStorage();
+              saveLocationsToStorage();
+
+              setupCategorySelect();
+              setupLocationSelect();
+              renderCalendar();
+              renderSelectedDay();
+              showToast(`นำเข้าข้อมูลและแทนที่สำเร็จ (${importedEvents.length} รายการ)`);
+            },
+            false
+          );
+
+        } catch (err) {
+          console.error("Import failed:", err);
+          showToast("ไฟล์ .json ไม่ถูกต้อง หรือข้อมูลเสียหาย", "error");
+        } finally {
+          event.target.value = '';
+        }
+      };
+
+      reader.readAsText(file);
+    }
+
+    // ==========================================
+    // EXPORT TO EXCEL / CSV
+    // ==========================================
+    function exportToExcel() {
+      if (!timelineEvents || timelineEvents.length === 0) {
+        showToast("ยังไม่มีข้อมูลบันทึกงานในระบบ", "error");
+        return;
+      }
+
+      showConfirmDialog(
+        'เลือกขอบเขตข้อมูลที่ต้องการ Export',
+        `กด [ตกลง] เพื่อส่งออก "งานทั้งหมดทุกวัน" (${timelineEvents.length} รายการ)`,
+        () => executeExport(true),
+        false
+      );
+    }
+
+    function executeExport(exportAll) {
+      const filteredEvents = exportAll 
+        ? [...timelineEvents] 
+        : timelineEvents.filter(e => e.date === selectedDateStr);
+
+      if (filteredEvents.length === 0) {
+        showToast("ไม่มีรายการงานในวันที่เลือกนี้", "error");
+        return;
+      }
+
+      filteredEvents.sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return a.startHour - b.startHour;
+      });
+
+      const headers = [
+        "วันที่",
+        "ประเภท",
+        "เวลาเริ่ม",
+        "เวลาสิ้นสุด",
+        "จำนวนชั่วโมง",
+        "ชื่องาน / โปรเจกต์",
+        "หมวดหมู่งาน",
+        "สถานที่ทำงาน",
+        "สถานะ",
+        "บันทึกเพิ่มเติม / หมายเหตุ"
+      ];
+
+      const statusMap = {
+        'planned': 'แพลนไว้',
+        'in-progress': 'กำลังทำ',
+        'completed': 'เสร็จเรียบร้อย',
+        'blocked': 'รอข้อมูล/ติดปัญหา'
+      };
+
+      const rows = filteredEvents.map(ev => {
+        const typeThai = ev.type === 'plan' ? 'แพลนล่วงหน้า' : 'ทำจริง';
+        const duration = (ev.endHour - ev.startHour).toFixed(1);
+        const statusThai = statusMap[ev.status] || ev.status || '';
+
+        return [
+          `"${ev.date}"`,
+          `"${typeThai}"`,
+          `"${formatTimeLabel(ev.startHour)}"`,
+          `"${formatTimeLabel(ev.endHour)}"`,
+          `"${duration}"`,
+          `"${(ev.title || '').replace(/"/g, '""')}"`,
+          `"${(ev.category || '').replace(/"/g, '""')}"`,
+          `"${(ev.location || '').replace(/"/g, '""')}"`,
+          `"${statusThai}"`,
+          `"${(ev.notes || '').replace(/"/g, '""')}"`
+        ].join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headers.map(h => `"${h}"`).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `work_log_${exportAll ? 'all' : selectedDateStr}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Export Excel สำเร็จแล้ว');
+    }
+
+    // ==========================================
+    // DAILY SNAPSHOT / CAPTURE TO IMAGE
+    // ==========================================
+    let currentSnapshotBlob = null;
+
+    async function generateDailySnapshot() {
+      const modal = document.getElementById('snapshotModal');
+      const previewImg = document.getElementById('snapshotPreviewImage');
+      const loading = document.getElementById('snapshotLoading');
+      const notice = document.getElementById('snapshotStatusNotice');
+
+      notice.classList.add('hidden');
+      previewImg.classList.add('hidden');
+      loading.classList.remove('hidden');
+      modal.classList.remove('hidden');
+
+      const dayEvents = timelineEvents.filter(e => e.date === selectedDateStr);
+      document.getElementById('snapshotCardDate').innerText = formatThaiDate(selectedDateStr);
+
+      const actuals = dayEvents.filter(e => e.type === 'actual');
+      const totalHours = actuals.reduce((acc, curr) => acc + (curr.endHour - curr.startHour), 0);
+      document.getElementById('snapshotCardTotalHours').innerText = `ทำจริงรวม: ${totalHours.toFixed(1)} ชม.`;
+
+      const planCount = dayEvents.filter(e => e.type === 'plan').length;
+      const actualCount = actuals.length;
+      const urgentCount = dayEvents.filter(e => (e.category && (e.category.includes('ด่วน') || e.category.includes('แก้งาน')))).length;
+
+      document.getElementById('snapshotCountPlan').innerText = `${planCount} งาน`;
+      document.getElementById('snapshotCountActual').innerText = `${actualCount} งาน`;
+      document.getElementById('snapshotCountUrgent').innerText = `${urgentCount} งาน`;
+
+      const container = document.getElementById('snapshotItemsContainer');
+      container.innerHTML = '';
+
+      if (dayEvents.length === 0) {
+        container.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs italic">ไม่มีบันทึกหรือแพลนงานในวันนี้</div>`;
+      } else {
+        dayEvents.sort((a, b) => a.startHour - b.startHour).forEach(ev => {
+          const item = document.createElement('div');
+          const isPlan = ev.type === 'plan';
+          const bg = isPlan ? 'bg-blue-50/70 border-blue-200' : 'bg-emerald-50/70 border-emerald-200';
+          const badgeBg = isPlan ? 'bg-blue-100 text-blue-800' : 'bg-emerald-100 text-emerald-800';
+
+          item.className = `p-2.5 rounded-xl border text-xs flex items-start justify-between gap-2 ${bg}`;
+          item.innerHTML = `
+            <div class="flex-1">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${badgeBg}">${isPlan ? 'แพลน' : 'ทำจริง'}</span>
+                <span class="font-bold text-slate-700">${formatTimeLabel(ev.startHour)} - ${formatTimeLabel(ev.endHour)}</span>
+                ${ev.location ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-slate-200 text-slate-700">${ev.location}</span>` : ''}
+                ${ev.category ? `<span class="text-[10px] text-slate-500 font-medium">(${ev.category})</span>` : ''}
+              </div>
+              <p class="font-bold text-slate-900 text-xs">${ev.title}</p>
+              ${ev.notes ? `<p class="text-slate-500 text-[11px] mt-0.5 italic">${ev.notes}</p>` : ''}
+            </div>
+          `;
+          container.appendChild(item);
+        });
+      }
+
+      try {
+        const offscreenNode = document.getElementById('offscreenReportCard');
+        const canvas = await html2canvas(offscreenNode, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff'
+        });
+
+        const dataUrl = canvas.toDataURL('image/png');
+        previewImg.src = dataUrl;
+
+        const downloadLink = document.getElementById('downloadSnapshotLink');
+        downloadLink.href = dataUrl;
+        downloadLink.download = `Work_Report_${selectedDateStr}.png`;
+
+        canvas.toBlob(blob => {
+          currentSnapshotBlob = blob;
+        }, 'image/png');
+
+        loading.classList.add('hidden');
+        previewImg.classList.remove('hidden');
+      } catch (err) {
+        console.error('Snapshot failed:', err);
+        loading.innerHTML = `<p class="text-xs text-rose-500">เกิดข้อผิดพลาดในการสร้างรูปภาพ</p>`;
+      }
+    }
+
+    function closeSnapshotModal() {
+      document.getElementById('snapshotModal').classList.add('hidden');
+    }
+
+    async function copySnapshotImage() {
+      if (!currentSnapshotBlob) return;
+      const notice = document.getElementById('snapshotStatusNotice');
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.write) {
+          const item = new ClipboardItem({ 'image/png': currentSnapshotBlob });
+          await navigator.clipboard.write([item]);
+          notice.innerText = 'คัดลอกรูปภาพแล้ว! สามารถกด Ctrl+V วางใน LINE ได้เลย';
+          notice.classList.remove('hidden');
+          setTimeout(() => notice.classList.add('hidden'), 4000);
+        } else {
+          notice.innerText = 'คลิกขวาที่รูปด้านบน แล้วเลือก "Copy Image" ได้เลยครับ';
+          notice.classList.remove('hidden');
+        }
+      } catch (e) {
+        console.warn('Clipboard write image failed:', e);
+        notice.innerText = 'คลิกขวาที่รูปด้านบน แล้วกด "คัดลอกรูปภาพ" (Copy image)';
+        notice.classList.remove('hidden');
+      }
+    }
+
+    // Window Load Initialization
+    window.onload = function () {
+      setupTimeSelects();
+      setupLocationSelect();
+      setupCategorySelect();
+      renderCalendar();
+      renderSelectedDay();
+      updateCloudStatusUI();
+
+      // Auto-sync with Google Sheets
+      if (googleSheetUrl) {
+        pullFromGoogleSheets(true);
+      }
+    };
+  </script>
+</body>
+</html>
