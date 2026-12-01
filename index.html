@@ -83,6 +83,12 @@
         <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
       </button>
 
+      <!-- Quick 1-Click Sync Button -->
+      <button onclick="quickSyncCloud()" id="btnQuickSync" title="กดเพื่ออัปเดตและดึงข้อมูลล่าสุดข้ามเครื่องทันที" class="inline-flex items-center gap-1 px-2.5 md:px-3 py-2 text-xs md:text-sm font-semibold rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 transition border border-blue-200">
+        <i class="ph-bold ph-arrows-clockwise text-base" id="quickSyncIcon"></i>
+        <span class="hidden md:inline">ซิงค์ Cloud</span>
+      </button>
+
       <!-- Import Button -->
       <button onclick="triggerImportFile()" title="นำเข้าไฟล์สำรองข้อมูล (Import)" class="inline-flex items-center gap-1.5 px-2.5 md:px-3 py-2 text-xs md:text-sm font-semibold rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 transition border border-amber-200">
         <i class="ph-bold ph-upload-simple text-base"></i>
@@ -2079,7 +2085,7 @@
     }
 
     function copyAppsScriptCodeFromApp() {
-      const code = `function doGet(e){return handleRequest(e)}function doPost(e){return handleRequest(e)}function handleRequest(e){var t=LockService.getScriptLock();t.tryLock(1e4);try{var n=SpreadsheetApp.getActiveSpreadsheet(),r=getOrCreateSheet(n,"Events",["id","date","type","startHour","endHour","title","category","location","status","notes"]),a=getOrCreateSheet(n,"Settings",["key","value"]),o=e.parameter&&e.parameter.action||"",s={};if(e.postData&&e.postData.contents)try{s=JSON.parse(e.postData.contents),s.action&&(o=s.action)}catch(e){}var i={success:!0};return"test"===o?i.message="Connected!":"getAll"===o||"load"===o?(i.events=getAllEvents(r),i.settings=getSettings(a)):"saveEvent"===o?saveOrUpdateEvent(r,s.event||s):"deleteEvent"===o?deleteEventRow(r,s.id||e.parameter&&e.parameter.id):"syncAll"===o?(s.events&&Array.isArray(s.events)&&setAllEvents(r,s.events),(s.categories||s.locations)&&saveSettings(a,s.categories,s.locations),i.message="Synced all"):(i.events=getAllEvents(r),i.settings=getSettings(a)),ContentService.createTextOutput(JSON.stringify(i)).setMimeType(ContentService.MimeType.JSON)}catch(e){return ContentService.createTextOutput(JSON.stringify({success:!1,error:e.toString()})).setMimeType(ContentService.MimeType.JSON)}finally{t.releaseLock()}}function getOrCreateSheet(e,t,n){var r=e.getSheetByName(t);return r||(r=e.insertSheet(t),r.appendRow(n),r.getRange(1,1,1,n.length).setFontWeight("bold").setBackground("#f1f5f9"),r.setFrozenRows(1)),r}function getAllEvents(e){var t=e.getDataRange().getValues();if(t.length<=1)return[];for(var n=t[0],r=[],a=1;a<t.length;a++){for(var o=t[a],s={},i=0;i<n.length;i++){var c=n[i],l=o[i];if("date"===c&&l instanceof Date){var u=l.getFullYear(),g=String(l.getMonth()+1).padStart(2,"0"),d=String(l.getDate()).padStart(2,"0");l=u+"-"+g+"-"+d}s[c]=l}s.id&&r.push(s)}return r}function saveOrUpdateEvent(e,t){if(t&&t.id){for(var n=e.getDataRange().getValues(),r=-1,a=1;a<n.length;a++)if(String(n[a][0])===String(t.id)){r=a+1;break}var o=[String(t.id),String(t.date||""),String(t.type||"plan"),parseFloat(t.startHour)||0,parseFloat(t.endHour)||0,String(t.title||""),String(t.category||""),String(t.location||""),String(t.status||""),String(t.notes||"")];r>0?e.getRange(r,1,1,o.length).setValues([o]):e.appendRow(o)}}function deleteEventRow(e,t){if(t)for(var n=e.getDataRange().getValues(),r=1;r<n.length;r++)if(String(n[r][0])===String(t)){e.deleteRow(r+1);break}}function setAllEvents(e,t){var n=e.getLastRow();if(n>1&&e.deleteRows(2,n-1),t&&0!==t.length){var r=t.map((function(e){return[String(e.id),String(e.date||""),String(e.type||"plan"),parseFloat(e.startHour)||0,parseFloat(e.endHour)||0,String(e.title||""),String(e.category||""),String(e.location||""),String(e.status||""),String(e.notes||"")]}));e.getRange(2,1,r.length,r[0].length).setValues(r)}}function getSettings(e){for(var t=e.getDataRange().getValues(),n={categories:[],locations:[]},r=1;r<t.length;r++){var a=t[r][0],o=t[r][1];if("categories"===a&&o)try{n.categories=JSON.parse(o)}catch(e){}else if("locations"===a&&o)try{n.locations=JSON.parse(o)}catch(e){}}return n}function saveSettings(e,t,n){var r=e.getLastRow();r>1&&e.deleteRows(2,r-1);var a=[];t&&Array.isArray(t)&&a.push(["categories",JSON.stringify(t)]),n&&Array.isArray(n)&&a.push(["locations",JSON.stringify(n)]),a.length>0&&e.getRange(2,1,a.length,2).setValues(a)}`;
+      const code = `function doGet(e){return handleRequest(e)}function doPost(e){return handleRequest(e)}function handleRequest(e){var t=LockService.getScriptLock();t.tryLock(15e3);try{var n=SpreadsheetApp.getActiveSpreadsheet(),r=getOrCreateSheet(n,"Events",["id","date","type","startHour","endHour","title","category","location","status","notes"]),a=getOrCreateSheet(n,"Settings",["key","value"]),o=e.parameter&&e.parameter.action||"",s={};if(e.postData&&e.postData.contents)try{s=JSON.parse(e.postData.contents),s.action&&(o=s.action)}catch(e){}var i={success:!0};return"test"===o?i.message="Connected!":"getAll"===o||"load"===o?(i.events=getAllEvents(r,n),i.settings=getSettings(a)):"saveEvent"===o?saveOrUpdateEvent(r,s.event||s):"deleteEvent"===o?deleteEventRow(r,s.id||e.parameter&&e.parameter.id):"syncAll"===o?(s.events&&Array.isArray(s.events)&&setAllEvents(r,s.events),saveSettings(a,s.categories,s.locations,s.attendances,s.holidaySettings),i.message="Synced all"):(i.events=getAllEvents(r,n),i.settings=getSettings(a)),ContentService.createTextOutput(JSON.stringify(i)).setMimeType(ContentService.MimeType.JSON)}catch(e){return ContentService.createTextOutput(JSON.stringify({success:!1,error:e.toString()})).setMimeType(ContentService.MimeType.JSON)}finally{t.releaseLock()}}function getOrCreateSheet(e,t,n){var r=e.getSheetByName(t);return r||(r=e.insertSheet(t),r.appendRow(n),r.getRange(1,1,1,n.length).setFontWeight("bold").setBackground("#f1f5f9"),r.setFrozenRows(1)),r}function getAllEvents(e,t){var n=e.getDataRange().getValues();if(n.length<=1)return[];for(var r=t?t.getSpreadsheetTimeZone():"Asia/Bangkok",a=n[0],o=[],s=1;s<n.length;s++){for(var i=n[s],c={},l=0;l<a.length;l++){var u=a[l],g=i[l];"date"===u&&(g instanceof Date?g=Utilities.formatDate(g,r,"yyyy-MM-dd"):g&&(g=String(g).trim())),c[u]=g}c.id&&""!==String(c.id).trim()&&o.push(c)}return o}function saveOrUpdateEvent(e,t){if(t&&t.id){for(var n=e.getDataRange().getValues(),r=-1,a=1;a<n.length;a++)if(String(n[a][0])===String(t.id)){r=a+1;break}var o=[String(t.id),String(t.date||""),String(t.type||"plan"),parseFloat(t.startHour)||0,parseFloat(t.endHour)||0,String(t.title||""),String(t.category||""),String(t.location||""),String(t.status||""),String(t.notes||"")];r>0?e.getRange(r,1,1,o.length).setValues([o]):e.appendRow(o)}}function deleteEventRow(e,t){if(t)for(var n=e.getDataRange().getValues(),r=1;r<n.length;r++)if(String(n[r][0])===String(t)){e.deleteRow(r+1);break}}function setAllEvents(e,t){var n=e.getLastRow();if(n>1&&e.getRange(2,1,n-1,Math.max(e.getLastColumn(),10)).clearContent(),t&&0!==t.length){var r=t.map((function(e){return[String(e.id),String(e.date||""),String(e.type||"plan"),parseFloat(e.startHour)||0,parseFloat(e.endHour)||0,String(e.title||""),String(e.category||""),String(e.location||""),String(e.status||""),String(e.notes||"")]}));r.length>0&&(e.getMaxRows()<r.length+1&&e.insertRowsAfter(e.getMaxRows(),r.length+1-e.getMaxRows()+20),e.getRange(2,1,r.length,r[0].length).setValues(r))}}function getSettings(e){for(var t=e.getDataRange().getValues(),n={categories:[],locations:[],attendances:{},holidaySettings:null},r=1;r<t.length;r++){var a=t[r][0],o=t[r][1];if(a&&o)if("categories"===(a=String(a).trim()))try{n.categories=JSON.parse(o)}catch(e){}else if("locations"===a)try{n.locations=JSON.parse(o)}catch(e){}else if("attendances"===a)try{n.attendances=JSON.parse(o)}catch(e){}else if("holidaySettings"===a)try{n.holidaySettings=JSON.parse(o)}catch(e){}}return n}function saveSettings(e,t,n,r,a){var o=e.getLastRow();o>1&&e.getRange(2,1,o-1,2).clearContent();var s=[];t&&Array.isArray(t)&&s.push(["categories",JSON.stringify(t)]),n&&Array.isArray(n)&&s.push(["locations",JSON.stringify(n)]),r&&"object"==typeof r&&s.push(["attendances",JSON.stringify(r)]),a&&"object"==typeof a&&s.push(["holidaySettings",JSON.stringify(a)]),s.length>0&&(e.getMaxRows()<s.length+1&&e.insertRowsAfter(e.getMaxRows(),s.length+1-e.getMaxRows()+10),e.getRange(2,1,s.length,2).setValues(s))}`;
 
       const temp = document.createElement('textarea');
       temp.value = code;
@@ -2094,312 +2100,20 @@
       showToast('คัดลอกโค้ด Apps Script สำเร็จ');
     }
 
-    // Backup & Import
-    function exportFullBackupJSON() {
-      const backupData = {
-        version: '2.0',
-        exportDate: new Date().toISOString(),
-        timelineEvents: timelineEvents,
-        categories: categories,
-        locations: locations,
-        attendances: attendances,
-        holidaySettings: holidaySettings
-      };
-
-      const jsonStr = JSON.stringify(backupData, null, 2);
-      const blob = new Blob([jsonStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `backup_design_log_${formatDateKey(today)}.json`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      showToast('สำรองข้อมูล JSON เรียบร้อยแล้ว');
-    }
-
-    function triggerImportFile() {
-      document.getElementById('importFileInput').click();
-    }
-
-    function handleFileImport(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          
-          let importedEvents = [];
-          let importedCategories = [];
-          let importedLocations = [];
-          let importedAttendances = {};
-          let importedHolidays = null;
-
-          if (parsed.timelineEvents && Array.isArray(parsed.timelineEvents)) {
-            importedEvents = parsed.timelineEvents;
-            importedCategories = parsed.categories || [];
-            importedLocations = parsed.locations || [];
-            importedAttendances = parsed.attendances || {};
-            importedHolidays = parsed.holidaySettings || null;
-          } else if (Array.isArray(parsed)) {
-            importedEvents = parsed;
-          } else {
-            throw new Error("รูปแบบไฟล์ไม่ถูกต้อง");
-          }
-
-          if (importedEvents.length === 0) {
-            showToast("ไม่พบรายการข้อมูลงานในไฟล์นี้", "error");
-            event.target.value = '';
-            return;
-          }
-
-          showConfirmDialog(
-            'นำเข้าข้อมูล (Import)',
-            `พบข้อมูลงาน ${importedEvents.length} รายการ ต้องการเขียนทับข้อมูลทั้งหมดใช่หรือไม่?`,
-            () => {
-              timelineEvents = importedEvents;
-              if (importedCategories.length > 0) categories = importedCategories;
-              if (importedLocations.length > 0) locations = importedLocations;
-              if (importedAttendances && Object.keys(importedAttendances).length > 0) attendances = importedAttendances;
-              if (importedHolidays) holidaySettings = importedHolidays;
-              
-              saveEventsToStorage();
-              saveCategoriesToStorage();
-              saveLocationsToStorage();
-              saveAttendanceToStorage();
-              saveHolidaySettingsToStorage();
-
-              setupCategorySelect();
-              setupLocationSelect();
-              renderCalendar();
-              renderSelectedDay();
-              showToast(`นำเข้าข้อมูลและแทนที่สำเร็จ (${importedEvents.length} รายการ)`);
-            },
-            false
-          );
-
-        } catch (err) {
-          console.error("Import failed:", err);
-          showToast("ไฟล์ .json ไม่ถูกต้อง หรือข้อมูลเสียหาย", "error");
-        } finally {
-          event.target.value = '';
-        }
-      };
-
-      reader.readAsText(file);
-    }
-
-    // Export to Excel / CSV
-    function exportToExcel() {
-      if (!timelineEvents || timelineEvents.length === 0) {
-        showToast("ยังไม่มีข้อมูลบันทึกงานในระบบ", "error");
-        return;
-      }
-
-      showConfirmDialog(
-        'เลือกขอบเขตข้อมูลที่ต้องการ Export',
-        `กด [ตกลง] เพื่อส่งออก "งานทั้งหมดทุกวัน" (${timelineEvents.length} รายการ)`,
-        () => executeExport(true),
-        false
-      );
-    }
-
-    function executeExport(exportAll) {
-      const filteredEvents = exportAll 
-        ? [...timelineEvents] 
-        : timelineEvents.filter(e => e.date === selectedDateStr);
-
-      if (filteredEvents.length === 0) {
-        showToast("ไม่มีรายการงานในวันที่เลือกนี้", "error");
-        return;
-      }
-
-      filteredEvents.sort((a, b) => {
-        if (a.date !== b.date) return a.date.localeCompare(b.date);
-        return a.startHour - b.startHour;
-      });
-
-      const headers = [
-        "วันที่",
-        "ประเภท",
-        "เวลาเริ่ม",
-        "เวลาสิ้นสุด",
-        "จำนวนชั่วโมง",
-        "ชื่องาน / โปรเจกต์",
-        "หมวดหมู่งาน",
-        "สถานที่ทำงาน",
-        "สถานะ",
-        "บันทึกเพิ่มเติม / หมายเหตุ"
-      ];
-
-      const statusMap = {
-        'planned': 'แพลนไว้',
-        'in-progress': 'กำลังทำ',
-        'completed': 'เสร็จเรียบร้อย',
-        'blocked': 'รอข้อมูล/ติดปัญหา'
-      };
-
-      const rows = filteredEvents.map(ev => {
-        const typeThai = ev.type === 'plan' ? 'แพลนล่วงหน้า' : 'ทำจริง';
-        const duration = (ev.endHour - ev.startHour).toFixed(1);
-        const statusThai = statusMap[ev.status] || ev.status || '';
-
-        return [
-          `"${ev.date}"`,
-          `"${typeThai}"`,
-          `"${formatTimeLabel(ev.startHour)}"`,
-          `"${formatTimeLabel(ev.endHour)}"`,
-          `"${duration}"`,
-          `"${(ev.title || '').replace(/"/g, '""')}"`,
-          `"${(ev.category || '').replace(/"/g, '""')}"`,
-          `"${(ev.location || '').replace(/"/g, '""')}"`,
-          `"${statusThai}"`,
-          `"${(ev.notes || '').replace(/"/g, '""')}"`
-        ].join(',');
-      });
-
-      const csvContent = '\uFEFF' + [headers.map(h => `"${h}"`).join(','), ...rows].join('\r\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.setAttribute('href', url);
-      link.setAttribute('download', `work_log_${exportAll ? 'all' : selectedDateStr}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      showToast('Export Excel สำเร็จแล้ว');
-    }
-
-    // Daily Snapshot / Capture to Image
-    let currentSnapshotBlob = null;
-
-    async function generateDailySnapshot() {
-      const modal = document.getElementById('snapshotModal');
-      const previewImg = document.getElementById('snapshotPreviewImage');
-      const loading = document.getElementById('snapshotLoading');
-      const notice = document.getElementById('snapshotStatusNotice');
-
-      notice.classList.add('hidden');
-      previewImg.classList.add('hidden');
-      loading.classList.remove('hidden');
-      modal.classList.remove('hidden');
-
-      const cleanDate = normalizeDateStr(selectedDateStr);
-      const dayEvents = timelineEvents.filter(e => normalizeDateStr(e.date) === cleanDate);
-      document.getElementById('snapshotCardDate').innerText = formatThaiDate(cleanDate);
-
-      const att = attendances[cleanDate] || {};
-      const thaiHoliday = getThaiHolidayName(cleanDate);
-      const dayType = att.dayType || (thaiHoliday ? 'holiday' : 'work');
-
-      const tagElem = document.getElementById('snapshotDayTypeTag');
-      const dotElem = document.getElementById('snapshotStatusDot');
-
-      if (dayType === 'work') {
-        tagElem.innerText = 'วันทำงาน';
-        tagElem.className = 'text-[10px] px-2 py-0.5 rounded font-bold bg-blue-100 text-blue-800';
-        dotElem.className = 'w-2 h-2 rounded-full bg-emerald-500';
-      } else if (dayType === 'holiday' || thaiHoliday) {
-        tagElem.innerText = thaiHoliday ? `🇹🇭 ${thaiHoliday}` : '🇹🇭 นักขัตฤกษ์';
-        tagElem.className = 'text-[10px] px-2 py-0.5 rounded font-bold bg-rose-100 text-rose-800';
-        dotElem.className = 'w-2 h-2 rounded-full bg-rose-500';
-      } else if (dayType === 'dayoff') {
-        tagElem.innerText = '🌴 วันหยุด';
-        tagElem.className = 'text-[10px] px-2 py-0.5 rounded font-bold bg-amber-100 text-amber-800';
-        dotElem.className = 'w-2 h-2 rounded-full bg-amber-500';
-      } else {
-        tagElem.innerText = dayType === 'vacation' ? '🏖️ ลาพักร้อน' : (dayType === 'sick' ? '🤒 ลาป่วย' : '📝 ลากิจ');
-        tagElem.className = 'text-[10px] px-2 py-0.5 rounded font-bold bg-indigo-100 text-indigo-800';
-        dotElem.className = 'w-2 h-2 rounded-full bg-indigo-500';
-      }
-
-      document.getElementById('snapshotShiftLocation').innerText = att.location || '🏢 Office';
-      document.getElementById('snapshotShiftIn').innerText = att.checkIn || '-';
-      document.getElementById('snapshotShiftOut').innerText = att.checkOut || '-';
-
-      let durationText = '- ชม.';
-      if (att.checkIn && att.checkOut) {
-        const [h1, m1] = att.checkIn.split(':').map(Number);
-        const [h2, m2] = att.checkOut.split(':').map(Number);
-        let diff = (h2 * 60 + m2) - (h1 * 60 + m1);
-        if (diff < 0) diff += 24 * 60;
-        durationText = `${(diff / 60).toFixed(1)} ชม.`;
-      }
-      document.getElementById('snapshotShiftDuration').innerText = durationText;
-
-      const planCount = dayEvents.filter(e => e.type === 'plan').length;
-      const actualCount = dayEvents.filter(e => e.type === 'actual').length;
-      const urgentCount = dayEvents.filter(e => e.category && (e.category.includes('ด่วน') || e.category.includes('แก้') || e.category.includes('Revision'))).length;
-      const actualHours = dayEvents.filter(e => e.type === 'actual').reduce((sum, e) => sum + (e.endHour - e.startHour), 0);
-
-      document.getElementById('snapshotCountPlan').innerText = `${planCount} รายการ`;
-      document.getElementById('snapshotCountActual').innerText = `${actualCount} รายการ`;
-      document.getElementById('snapshotCountUrgent').innerText = `${urgentCount} รายการ`;
-      document.getElementById('snapshotCardTotalHours').innerText = `ทำจริง: ${actualHours.toFixed(1)} ชม.`;
-
-      const itemsContainer = document.getElementById('snapshotItemsContainer');
-      itemsContainer.innerHTML = '';
-
-      if (dayEvents.length === 0) {
-        itemsContainer.innerHTML = `
-          <div class="text-center py-6 text-slate-400 text-xs">
-            ไม่มีบันทึกหรือแพลนงานในวันนี้
-          </div>
-        `;
-      } else {
-        dayEvents.sort((a, b) => a.startHour - b.startHour).forEach(ev => {
-          const item = document.createElement('div');
-          const isPlan = ev.type === 'plan';
-          item.className = `p-2.5 rounded-xl border text-xs flex items-start justify-between gap-2 ${
-            isPlan ? 'bg-blue-50/60 border-blue-100' : 'bg-emerald-50/60 border-emerald-100'
-          }`;
-
-          item.innerHTML = `
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-1.5 mb-1 text-[11px]">
-                <span class="font-bold px-1.5 py-0.5 rounded ${isPlan ? 'bg-blue-100 text-blue-800' : 'bg-emerald-100 text-emerald-800'}">
-                  ${isPlan ? 'แพลน' : 'ทำจริง'}
-                </span>
-                <span class="text-slate-500 font-medium">${formatTimeLabel(ev.startHour)} - ${formatTimeLabel(ev.endHour)}</span>
-                ${ev.location ? `<span class="text-slate-500 font-medium truncate max-w-[120px]">• ${ev.location}</span>` : ''}
-              </div>
-              <div class="font-bold text-slate-800 text-xs">${ev.title}</div>
-              ${ev.notes ? `<div class="text-[11px] text-slate-500 mt-0.5 italic truncate">${ev.notes}</div>` : ''}
-            </div>
-            <div class="text-[10px] font-semibold text-slate-500 px-2 py-0.5 rounded bg-white/80 border border-slate-200 shrink-0">
-              ${ev.category || ''}
-            </div>
-          `;
-          itemsContainer.appendChild(item);
-        });
-      }
+    // Quick 1-Click Cloud Sync
+    async function quickSyncCloud() {
+      const icon = document.getElementById('quickSyncIcon');
+      if (icon) icon.classList.add('animate-spin');
+      showToast('กำลังซิงค์ข้อมูลกับ Google Sheets...');
 
       try {
-        const reportCard = document.getElementById('offscreenReportCard');
-        const canvas = await html2canvas(reportCard, {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: '#ffffff'
-        });
-
-        const dataUrl = canvas.toDataURL('image/png');
-        previewImg.src = dataUrl;
-        document.getElementById('downloadSnapshotLink').href = dataUrl;
-        document.getElementById('downloadSnapshotLink').download = `daily_report_${cleanDate}.png`;
-
-        canvas.toBlob(blob => {
-          currentSnapshotBlob = blob;
-        });
-
-        loading.classList.add('hidden');
-        previewImg.classList.remove('hidden');
-      } catch (err) {
-        console.error('Failed to capture:', err);
-        loading.innerHTML = `<p class="text-rose-500 text-xs">ไม่สามารถสร้างรูปภาพได้: ${err.message}</p>`;
+        await pushAllToGoogleSheets(true);
+        await pullFromGoogleSheets(true);
+        showToast('ซิงค์ข้อมูลล่าสุดกับ Google Sheets สำเร็จแล้ว!');
+      } catch (e) {
+        showToast('เกิดข้อผิดพลาดในการซิงค์', 'error');
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
       }
     }
 
