@@ -12,7 +12,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <!-- Phosphor Icons -->
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
@@ -108,6 +108,12 @@
         <span class="hidden xl:inline">สถานที่ทำงาน</span>
       </button>
 
+      <!-- Holiday & Leave Settings Button -->
+      <button onclick="openHolidayModal()" title="ตั้งค่าวันหยุด & วันลาประจำเดือน" class="inline-flex items-center gap-1.5 px-2.5 md:px-3 py-2 text-xs md:text-sm font-semibold rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 transition border border-amber-300">
+        <i class="ph-bold ph-umbrella text-base text-amber-600"></i>
+        <span class="hidden xl:inline">วันหยุด & วันลา</span>
+      </button>
+
       <!-- Snapshot / Capture Daily Report Button -->
       <button onclick="generateDailySnapshot()" title="แคปภาพสรุปงานประจำวันส่งเข้า LINE / แชท" class="inline-flex items-center gap-1.5 px-2.5 md:px-3 py-2 text-xs md:text-sm font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition border border-indigo-200">
         <i class="ph-bold ph-camera text-base"></i>
@@ -127,7 +133,7 @@
     </div>
   </header>
 
-  <!-- Mobile View Toggle Tabs (Visible only on mobile/tablet screens) -->
+  <!-- Mobile View Toggle Tabs -->
   <div class="lg:hidden bg-white border-b border-slate-200 px-4 py-2 flex items-center justify-center gap-2 sticky top-[57px] z-20">
     <button id="tabBtnCal" onclick="switchMobileView('cal')" class="flex-1 py-1.5 text-xs font-bold rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center gap-1.5 border border-blue-200">
       <i class="ph-bold ph-calendar"></i>
@@ -142,7 +148,7 @@
   <!-- Main Container -->
   <main class="flex-1 max-w-7xl w-full mx-auto p-3 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6">
 
-    <!-- LEFT SIDE: Calendar & Date Navigator (Cols 1 to 5) -->
+    <!-- LEFT SIDE: Calendar & Date Navigator -->
     <section id="sectionCal" class="lg:col-span-5 flex flex-col gap-4 md:gap-5">
       
       <!-- Calendar Card -->
@@ -162,9 +168,28 @@
           </div>
         </div>
 
+        <!-- Monthly Holiday & Leave Progress Bar -->
+        <div id="monthlyHolidaySummaryBanner" class="mb-3.5 p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center text-sm shadow-xs">
+              <i class="ph-bold ph-sun-dim"></i>
+            </span>
+            <div>
+              <div class="font-bold text-amber-900 flex items-center gap-1.5">
+                <span>วันหยุดเดือนนี้: <strong id="bannerHolidayCount">0</strong> / <span id="bannerHolidayTarget">8</span> วัน</span>
+                <span id="bannerHolidayStatusBadge" class="text-[10px] px-1.5 py-0.2 rounded font-semibold bg-white border border-amber-200 text-amber-800">เป้าหมาย</span>
+              </div>
+              <div class="text-[10px] text-amber-700" id="bannerLeaveSubText">วันหยุด: 0 | นักขัตฤกษ์: 0 | ลา: 0 วัน</div>
+            </div>
+          </div>
+          <button onclick="openHolidayModal()" class="text-xs px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold transition shrink-0">
+            ตั้งค่า
+          </button>
+        </div>
+
         <!-- Weekday Headers -->
         <div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-slate-400 mb-2">
-          <span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span>
+          <span class="text-rose-500">อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span class="text-blue-500">ส</span>
         </div>
 
         <!-- Calendar Days Grid -->
@@ -174,12 +199,12 @@
 
         <!-- Legend / Indicators -->
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 mt-4 pt-3 border-t border-slate-100">
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> แพลน</span>
             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> ทำจริง</span>
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> แทรก/แก้</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> 🇹🇭 นักขัตฤกษ์</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> 🌴 หยุด/ลา</span>
           </div>
-          <!-- Mobile-friendly snapshot quick link -->
           <button onclick="generateDailySnapshot()" class="text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1 text-[11px] md:hidden">
             <i class="ph-bold ph-camera"></i> แคปรูปวันนี้
           </button>
@@ -190,8 +215,14 @@
       <div id="captureSummaryArea" class="bg-white rounded-2xl border border-slate-200/80 p-4 md:p-5 shadow-xs flex-1 flex flex-col min-h-[300px]">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
           <div>
-            <span class="text-xs font-semibold uppercase text-blue-600 tracking-wider">วันทำงานที่เลือก</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-semibold uppercase text-blue-600 tracking-wider">วันทำงานที่เลือก</span>
+              <span id="selectedDayTypeBadge" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-100 text-slate-600">วันทำงานปกติ</span>
+            </div>
             <h3 id="selectedDateTitle" class="text-base font-bold text-slate-900 mt-0.5">-</h3>
+            <p id="selectedDateHolidayNotice" class="text-xs text-rose-600 font-semibold mt-0.5 hidden flex items-center gap-1">
+              <i class="ph-bold ph-flag-banner"></i> <span id="holidayNoticeText"></span>
+            </p>
           </div>
           <div class="flex items-center gap-2">
             <span id="dayTotalHours" class="text-xs font-medium px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg">ทำจริง: 0 ชม.</span>
@@ -201,18 +232,29 @@
           </div>
         </div>
 
-        <!-- NEW: Daily Work Shift & Attendance Box -->
+        <!-- Daily Work Shift & Attendance Box -->
         <div class="mb-3.5 p-3 rounded-xl bg-slate-50 border border-slate-200/90 text-xs">
-          <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-200/60">
-            <span class="font-bold text-slate-800 flex items-center gap-1.5">
-              <i class="ph-bold ph-clock-user text-indigo-600 text-sm"></i> เวลาเข้า-ออกงาน & สถานที่วันนี้
-            </span>
+          <!-- Day Type & Leave Selector -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-200/80">
+            <div class="flex items-center gap-1.5">
+              <label class="font-bold text-slate-800 flex items-center gap-1 text-xs">
+                <i class="ph-bold ph-identification-card text-blue-600"></i> สถานะของวันนี้:
+              </label>
+              <select id="dailyDayTypeSelect" onchange="updateDailyDayType(this.value)" class="text-xs font-bold rounded-lg border border-slate-200 bg-white px-2.5 py-1 focus:ring-2 focus:ring-blue-500">
+                <option value="work">💼 วันทำงานปกติ (Work Day)</option>
+                <option value="dayoff">🌴 วันหยุดประจำสัปดาห์ (Day Off)</option>
+                <option value="holiday">🇹🇭 วันหยุดนักขัตฤกษ์ (Public Holiday)</option>
+                <option value="vacation">🏖️ ลาพักร้อน (Annual Leave)</option>
+                <option value="sick">🤒 ลาป่วย (Sick Leave)</option>
+                <option value="business">📝 ลากิจ (Personal Leave)</option>
+              </select>
+            </div>
             <span id="shiftDurationBadge" class="text-[11px] font-semibold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">
               กะงาน: - ชม.
             </span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+          <div id="attendanceWorkInputs" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
             <!-- สถานที่ประจำวัน -->
             <div class="sm:col-span-5">
               <div class="flex items-center justify-between mb-1">
@@ -232,7 +274,7 @@
                 <label class="text-[11px] font-semibold text-slate-600">เข้างาน</label>
                 <button type="button" onclick="setCurrentShiftTime('checkIn')" class="text-[10px] text-blue-600 hover:underline">ตอนนี้</button>
               </div>
-              <input type="time" id="dailyShiftCheckIn" onchange="updateDailyShift('checkIn', this.value)" class="w-full text-xs rounded-lg border border-slate-200 bg-white px-2 py-1.5 focus:ring-2 focus:ring-blue-500">
+              <input type="time" id="dailyShiftCheckIn" onchange="updateDailyShift('checkIn', this.value)" class="w-full text-xs rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500">
             </div>
 
             <!-- เวลาออกงาน -->
@@ -241,12 +283,21 @@
                 <label class="text-[11px] font-semibold text-slate-600">ออกงาน</label>
                 <button type="button" onclick="setCurrentShiftTime('checkOut')" class="text-[10px] text-blue-600 hover:underline">ตอนนี้</button>
               </div>
-              <input type="time" id="dailyShiftCheckOut" onchange="updateDailyShift('checkOut', this.value)" class="w-full text-xs rounded-lg border border-slate-200 bg-white px-2 py-1.5 focus:ring-2 focus:ring-blue-500">
+              <input type="time" id="dailyShiftCheckOut" onchange="updateDailyShift('checkOut', this.value)" class="w-full text-xs rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500">
             </div>
+          </div>
+
+          <!-- Day Off Notice Box -->
+          <div id="dayOffNoticeBox" class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs hidden flex items-center justify-between">
+            <span class="flex items-center gap-1.5 font-semibold">
+              <i class="ph-bold ph-sun text-base text-amber-600"></i>
+              <span id="dayOffNoticeText">วันนี้เป็นวันหยุดพักผ่อน</span>
+            </span>
+            <span class="text-[11px] text-amber-700 italic">สามารถแพลนหรือลงงานเสริมได้ตามต้องการ</span>
           </div>
         </div>
 
-        <!-- Mini Checklist for Selected Day -->
+        <!-- Task Summary List -->
         <div class="flex-1 overflow-y-auto max-h-[360px] pr-1 space-y-2.5" id="dayTaskSummaryList">
           <!-- Injected by JS -->
         </div>
@@ -254,7 +305,7 @@
 
     </section>
 
-    <!-- RIGHT SIDE: Time Blocking Timeline (Cols 6 to 12) -->
+    <!-- RIGHT SIDE: Time Blocking Timeline -->
     <section id="sectionTimeline" class="hidden lg:flex lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-4 md:p-5 shadow-xs flex-col h-[700px] md:h-[750px]">
       
       <!-- Timeline Header -->
@@ -282,7 +333,6 @@
 
       <!-- Timeline Scroll Container -->
       <div class="flex-1 overflow-y-auto mt-4 relative pr-1" id="timelineContainer">
-        <!-- Dual Column Timeline Track -->
         <div class="relative min-w-[420px] md:min-w-[500px]">
           
           <!-- Column Titles -->
@@ -292,7 +342,7 @@
             <div class="col-span-5 text-emerald-700 font-bold flex items-center gap-1"><i class="ph-bold ph-check-circle"></i> ทำจริง (Actual)</div>
           </div>
 
-          <!-- Hourly Rows (08:00 to 20:00) -->
+          <!-- Hourly Rows -->
           <div id="timelineHoursRows" class="relative">
             <!-- Injected by JS -->
           </div>
@@ -399,7 +449,7 @@
 
   <!-- MODAL: Manage Categories -->
   <div id="categoryManagerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 hidden">
-    <div class="bg-white w-full max-w-md rounded-2xl p-5 md:p-6 shadow-2xl border border-slate-100 animate-in fade-in duration-200">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 md:p-6 shadow-2xl border border-slate-100">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
         <div class="flex items-center gap-2">
           <i class="ph-bold ph-tag text-blue-600 text-lg"></i>
@@ -410,7 +460,6 @@
         </button>
       </div>
 
-      <!-- Add New Category Input -->
       <div class="flex gap-2 mb-4">
         <input type="text" id="newCategoryInput" placeholder="เช่น 🎬 Motion Graphic, 📦 3D Model" class="flex-1 text-sm rounded-lg border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
         <button onclick="addNewCategory()" class="px-3.5 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 transition flex items-center gap-1 shrink-0">
@@ -418,7 +467,6 @@
         </button>
       </div>
 
-      <!-- Existing Category List -->
       <div class="space-y-2 max-h-56 overflow-y-auto pr-1" id="categoryListContainer">
         <!-- Injected by JS -->
       </div>
@@ -431,7 +479,7 @@
 
   <!-- MODAL: Manage Locations -->
   <div id="locationManagerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 hidden">
-    <div class="bg-white w-full max-w-md rounded-2xl p-5 md:p-6 shadow-2xl border border-slate-100 animate-in fade-in duration-200">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 md:p-6 shadow-2xl border border-slate-100">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
         <div class="flex items-center gap-2">
           <i class="ph-bold ph-map-pin text-blue-600 text-lg"></i>
@@ -442,7 +490,6 @@
         </button>
       </div>
 
-      <!-- Add New Location Input -->
       <div class="flex gap-2 mb-4">
         <input type="text" id="newLocationInput" placeholder="พิมพ์ชื่อสถานที่ใหม่ เช่น Studio B, Co-working" class="flex-1 text-sm rounded-lg border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
         <button onclick="addNewLocation()" class="px-3.5 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 transition flex items-center gap-1 shrink-0">
@@ -450,13 +497,86 @@
         </button>
       </div>
 
-      <!-- Existing Location List -->
       <div class="space-y-2 max-h-56 overflow-y-auto pr-1" id="locationListContainer">
         <!-- Injected by JS -->
       </div>
 
       <div class="pt-4 mt-4 border-t border-slate-100 flex justify-end">
         <button onclick="closeLocationManager()" class="px-4 py-2 text-xs font-semibold text-white bg-slate-800 hover:bg-slate-900 rounded-lg">เสร็จสิ้น</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Manage Holidays & Days Off -->
+  <div id="holidayManagerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50 hidden">
+    <div class="bg-white w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl p-5 md:p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl font-bold">
+            <i class="ph-bold ph-umbrella"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900 leading-tight">ตั้งค่าวันหยุด & วันลาประจำเดือน</h3>
+            <p class="text-[11px] text-slate-500">กำหนดโควตาวันหยุดและวันหยุดนักขัตฤกษ์</p>
+          </div>
+        </div>
+        <button onclick="closeHolidayModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 mb-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold text-amber-950">เป้าหมายจำนวนวันหยุดต่อเดือน</label>
+          <div class="flex items-center gap-1.5">
+            <input type="number" id="targetDaysOffInput" min="0" max="31" class="w-16 text-center text-sm font-bold rounded-lg border border-amber-300 bg-white py-1 px-2 focus:ring-2 focus:ring-amber-500">
+            <span class="text-xs text-amber-900 font-semibold">วัน / เดือน</span>
+          </div>
+        </div>
+        <p class="text-[11px] text-amber-800">
+          เช่น หากทำงานสัปดาห์ละ 5 วัน (หยุดเสาร์-อาทิตย์) ให้ตั้งไว้ประมาณ 8–10 วัน หรือตามนโยบายบริษัท
+        </p>
+        <div class="pt-2 flex flex-wrap gap-2 border-t border-amber-200/60">
+          <button onclick="markAllWeekendsAsDayOff()" class="text-xs px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold flex items-center gap-1.5 shadow-xs transition">
+            <i class="ph-bold ph-magic-wand"></i> มาร์กเสาร์-อาทิตย์เป็นวันหยุดทั้งเดือนนี้
+          </button>
+          <button onclick="clearMonthDaysOff()" class="text-xs px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-medium border border-slate-200 transition">
+            ล้างวันหยุดเดือนนี้
+          </button>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-slate-800 mb-1.5">เพิ่มวันหยุดพิเศษ / วันหยุดบริษัท</label>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <div class="sm:col-span-5">
+            <input type="date" id="newCustomHolidayDate" class="w-full text-xs rounded-lg border border-slate-200 px-2.5 py-2">
+          </div>
+          <div class="sm:col-span-5">
+            <input type="text" id="newCustomHolidayName" placeholder="เช่น วันหยุดประจำปีบริษัท" class="w-full text-xs rounded-lg border border-slate-200 px-2.5 py-2">
+          </div>
+          <div class="sm:col-span-2">
+            <button onclick="addCustomHoliday()" class="w-full py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 transition">
+              เพิ่ม
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold text-slate-700 mb-2 flex items-center justify-between">
+          <span>รายการวันหยุด & วันลาในเดือนนี้</span>
+          <span id="modalHolidayMonthLabel" class="text-slate-400 font-normal"></span>
+        </h4>
+        <div id="modalHolidaysListContainer" class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <div class="pt-4 mt-4 border-t border-slate-100 flex justify-end gap-2">
+        <button onclick="saveHolidaySettings()" class="px-4 py-2 text-xs font-semibold text-white bg-slate-800 hover:bg-slate-900 rounded-lg shadow-sm">
+          บันทึกการตั้งค่า
+        </button>
       </div>
     </div>
   </div>
@@ -479,7 +599,6 @@
         </button>
       </div>
 
-      <!-- Current Connection Status Card -->
       <div id="sheetStatusCard" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 mb-4 flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div id="modalStatusBadge" class="w-3 h-3 rounded-full bg-slate-300"></div>
@@ -493,7 +612,6 @@
         </div>
       </div>
 
-      <!-- Input Web App URL -->
       <div class="space-y-3 mb-5">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Web App URL</label>
@@ -507,7 +625,6 @@
         </div>
       </div>
 
-      <!-- Setup Guide & Copy Script Accordion -->
       <div class="border border-slate-200 rounded-xl overflow-hidden text-xs">
         <div class="bg-slate-50 px-4 py-2.5 font-bold text-slate-800 flex items-center justify-between cursor-pointer" onclick="toggleSetupGuide()">
           <span class="flex items-center gap-1.5">
@@ -589,7 +706,6 @@
 
   <!-- Offscreen Container specifically styled for generating high-res Daily Snapshots -->
   <div id="offscreenReportCard" class="fixed -left-[9999px] top-0 w-[580px] bg-white p-6 rounded-2xl shadow-none text-slate-800 font-sans border border-slate-200">
-    <!-- Header -->
     <div class="flex items-center justify-between border-b pb-4 border-slate-100">
       <div class="flex items-center gap-2.5">
         <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg">
@@ -605,11 +721,11 @@
       </div>
     </div>
 
-    <!-- NEW: Snapshot Attendance Banner -->
     <div id="snapshotAttendanceBanner" class="mt-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span class="w-2 h-2 rounded-full bg-emerald-500" id="snapshotStatusDot"></span>
         <span class="font-bold text-slate-800" id="snapshotShiftLocation">🏢 Office</span>
+        <span id="snapshotDayTypeTag" class="text-[10px] px-2 py-0.5 rounded font-bold bg-blue-100 text-blue-800">วันทำงาน</span>
       </div>
       <div class="text-slate-600 flex items-center gap-2 font-medium">
         <span>เข้า: <strong id="snapshotShiftIn" class="text-slate-900">-</strong></span>
@@ -619,7 +735,6 @@
       </div>
     </div>
 
-    <!-- Overview Stats -->
     <div class="grid grid-cols-3 gap-2 my-4 text-center">
       <div class="bg-blue-50/80 p-2.5 rounded-xl border border-blue-100">
         <p class="text-[11px] text-blue-600 font-medium">แพลนล่วงหน้า</p>
@@ -635,7 +750,6 @@
       </div>
     </div>
 
-    <!-- Timeline List in Card -->
     <div id="snapshotItemsContainer" class="space-y-2">
       <!-- Injected by JS -->
     </div>
@@ -649,7 +763,7 @@
 
   <!-- Custom Confirm Modal -->
   <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 hidden">
-    <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl border border-slate-100 text-center animate-in fade-in duration-150">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl border border-slate-100 text-center">
       <div id="confirmModalIcon" class="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3 text-2xl">
         <i class="ph-bold ph-warning"></i>
       </div>
@@ -663,28 +777,178 @@
   </div>
 
   <script>
+    // Storage Support Check & Safe Storage Helpers
+    let isLocalStorageSupported = true;
+    try {
+      const testKey = '__test_storage__';
+      localStorage.setItem(testKey, testKey);
+      localStorage.removeItem(testKey);
+    } catch (e) {
+      isLocalStorageSupported = false;
+    }
+
+    function safeStorageGet(key) {
+      try {
+        if (isLocalStorageSupported) {
+          const data = localStorage.getItem(key);
+          return data ? JSON.parse(data) : null;
+        }
+      } catch (e) {
+        console.warn('Storage read error:', e);
+      }
+      return null;
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        if (isLocalStorageSupported) {
+          localStorage.setItem(key, JSON.stringify(value));
+        }
+      } catch (e) {
+        console.warn('Storage write error:', e);
+      }
+    }
+
     // App State
     let today = new Date();
     let currentViewingDate = new Date();
     let selectedDateStr = formatDateKey(today);
     let currentEditingId = null;
 
-    // Helper: แปลงรูปแบบวันที่ทุกชนิดจาก Google Sheets ให้เป็น YYYY-MM-DD ตามเวลาไทยเสมอ
+    // Storage Keys
+    const STORAGE_KEY_LOCATIONS = 'design_work_locations_v2';
+    const STORAGE_KEY_CATEGORIES = 'design_work_categories_v2';
+    const STORAGE_KEY_EVENTS = 'design_work_timeline_events_v2';
+    const STORAGE_KEY_SHEET_URL = 'design_work_google_sheet_url_v2';
+    const STORAGE_KEY_ATTENDANCE = 'design_work_attendance_v2';
+    const STORAGE_KEY_HOLIDAYS = 'design_work_holidays_settings_v2';
+
+    // Default Categories & Locations
+    const defaultLocations = ['🏢 Office (ออฟฟิศ)', '🏠 WFH (ทำงานที่บ้าน)', '📍 On-site (หน้างาน/ลูกค้า)', '☕ Café / Co-working', '🎨 Photo Studio'];
+    let locations = safeStorageGet(STORAGE_KEY_LOCATIONS);
+    if (!locations || !Array.isArray(locations) || locations.length === 0) {
+      locations = defaultLocations;
+      safeStorageSet(STORAGE_KEY_LOCATIONS, locations);
+    }
+
+    const defaultCategories = ['🎨 Key Visual / Poster', '📱 Social Media & Ads', '💻 UI/UX & Web Design', '📦 Packaging & CI', '⚡ งานด่วนแทรก (Urgent)', '🔄 แก้งาน (Revision)'];
+    let categories = safeStorageGet(STORAGE_KEY_CATEGORIES);
+    if (!categories || !Array.isArray(categories) || categories.length === 0) {
+      categories = defaultCategories;
+      safeStorageSet(STORAGE_KEY_CATEGORIES, categories);
+    }
+
+    let timelineEvents = safeStorageGet(STORAGE_KEY_EVENTS);
+    if (!timelineEvents || !Array.isArray(timelineEvents)) {
+      timelineEvents = [];
+      safeStorageSet(STORAGE_KEY_EVENTS, timelineEvents);
+    }
+
+    let storedSheetUrl = safeStorageGet(STORAGE_KEY_SHEET_URL);
+    let googleSheetUrl = (storedSheetUrl === 'disconnected') ? '' : (storedSheetUrl || 'https://script.google.com/macros/s/AKfycbyZsThCBrTc3RriRiaHEnbo70K4qC47yEVjsCnmLtLyaxHTFRImmECb8AEswLD8eXxI/exec');
+
+    let attendances = safeStorageGet(STORAGE_KEY_ATTENDANCE);
+    if (!attendances || typeof attendances !== 'object' || Array.isArray(attendances)) {
+      attendances = {};
+      safeStorageSet(STORAGE_KEY_ATTENDANCE, attendances);
+    }
+
+    let holidaySettings = safeStorageGet(STORAGE_KEY_HOLIDAYS);
+    if (!holidaySettings || typeof holidaySettings !== 'object') {
+      holidaySettings = {
+        targetDaysOff: 8,
+        customHolidays: {}
+      };
+      safeStorageSet(STORAGE_KEY_HOLIDAYS, holidaySettings);
+    }
+
+    // Thai Public Holidays Database
+    const THAI_FIXED_HOLIDAYS = {
+      '01-01': 'วันขึ้นปีใหม่',
+      '04-06': 'วันจักรี',
+      '04-13': 'วันสงกรานต์',
+      '04-14': 'วันสงกรานต์',
+      '04-15': 'วันสงกรานต์',
+      '05-01': 'วันแรงงานแห่งชาติ',
+      '05-04': 'วันฉัตรมงคล',
+      '06-03': 'วันเฉลิมพระชนมพรรษาพระราชินี',
+      '07-28': 'วันเฉลิมพระชนมพรรษา ร.10',
+      '08-12': 'วันแม่แห่งชาติ',
+      '10-13': 'วันนวมินทรมหาราช (ร.9)',
+      '10-23': 'วันปิยมหาราช',
+      '12-05': 'วันพ่อแห่งชาติ',
+      '12-10': 'วันรัฐธรรมนูญ',
+      '12-31': 'วันสิ้นปี'
+    };
+
+    const THAI_VARIABLE_HOLIDAYS = {
+      '2024-02-26': 'วันหยุดชดเชยวันมาฆบูชา',
+      '2024-05-22': 'วันวิสาขบูชา',
+      '2024-07-20': 'วันอาสาฬหบูชา',
+      '2025-02-12': 'วันมาฆบูชา',
+      '2025-05-11': 'วันวิสาขบูชา',
+      '2025-07-10': 'วันอาสาฬหบูชา',
+      '2026-03-03': 'วันมาฆบูชา',
+      '2026-05-31': 'วันวิสาขบูชา',
+      '2026-07-29': 'วันอาสาฬหบูชา',
+      '2027-02-21': 'วันมาฆบูชา',
+      '2027-05-20': 'วันวิสาขบูชา',
+      '2027-07-18': 'วันอาสาฬหบูชา'
+    };
+
+    function getThaiHolidayName(dateStr) {
+      if (!dateStr) return null;
+      dateStr = normalizeDateStr(dateStr);
+      
+      if (holidaySettings.customHolidays && holidaySettings.customHolidays[dateStr]) {
+        return holidaySettings.customHolidays[dateStr];
+      }
+
+      if (THAI_VARIABLE_HOLIDAYS[dateStr]) {
+        return THAI_VARIABLE_HOLIDAYS[dateStr];
+      }
+
+      const mmdd = dateStr.substring(5, 10);
+      if (THAI_FIXED_HOLIDAYS[mmdd]) {
+        return THAI_FIXED_HOLIDAYS[mmdd];
+      }
+
+      return null;
+    }
+
+    function saveEventsToStorage() {
+      safeStorageSet(STORAGE_KEY_EVENTS, timelineEvents);
+    }
+
+    function saveLocationsToStorage() {
+      safeStorageSet(STORAGE_KEY_LOCATIONS, locations);
+    }
+
+    function saveCategoriesToStorage() {
+      safeStorageSet(STORAGE_KEY_CATEGORIES, categories);
+    }
+
+    function saveAttendanceToStorage() {
+      safeStorageSet(STORAGE_KEY_ATTENDANCE, attendances);
+    }
+
+    function saveHolidaySettingsToStorage() {
+      safeStorageSet(STORAGE_KEY_HOLIDAYS, holidaySettings);
+    }
+
+    // Helper: Normalize Date Strings
     function normalizeDateStr(rawDate) {
       if (!rawDate) return '';
       rawDate = String(rawDate).trim();
 
-      // กรณีเป็น YYYY-MM-DD อยู่แล้ว
       if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
         return rawDate;
       }
 
-      // กรณีเป็น ISO String หรือมีเวลาติดมา (เช่น 2026-11-29T17:00:00.000Z)
       if (/^\d{4}-\d{2}-\d{2}[T\s]/.test(rawDate) || rawDate.includes('Z')) {
         try {
           const d = new Date(rawDate);
           if (!isNaN(d.getTime())) {
-            // แปลงเข้า TimeZone ประเทศไทย (Asia/Bangkok) เสมอ
             const thaiDate = new Intl.DateTimeFormat('en-CA', {
               timeZone: 'Asia/Bangkok',
               year: 'numeric',
@@ -697,17 +961,15 @@
         return rawDate.substring(0, 10);
       }
 
-      // กรณีเป็น DD/MM/YYYY หรือ DD-MM-YYYY
       const dmyMatch = rawDate.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
       if (dmyMatch) {
         let day = dmyMatch[1].padStart(2, '0');
         let month = dmyMatch[2].padStart(2, '0');
         let year = parseInt(dmyMatch[3], 10);
-        if (year > 2400) year -= 543; // แปลง พ.ศ. เป็น ค.ศ.
+        if (year > 2400) year -= 543;
         return `${year}-${month}-${day}`;
       }
 
-      // Fallback พยายามแปลงผ่าน Date
       try {
         const d = new Date(rawDate);
         if (!isNaN(d.getTime())) {
@@ -723,7 +985,6 @@
       return rawDate;
     }
 
-    // Helper: ทำความสะอาดโครงสร้าง Event ทุกตัวให้ปลอดภัย
     function normalizeEvent(ev) {
       if (!ev) return null;
       return {
@@ -791,108 +1052,6 @@
       }, 3200);
     }
 
-    // Storage Keys
-    const STORAGE_KEY_LOCATIONS = 'design_work_locations_v2';
-    const STORAGE_KEY_CATEGORIES = 'design_work_categories_v2';
-    const STORAGE_KEY_EVENTS = 'design_work_timeline_events_v2';
-    const STORAGE_KEY_SHEET_URL = 'design_work_google_sheet_url_v2';
-    const STORAGE_KEY_ATTENDANCE = 'design_work_attendance_v2';
-
-    // ตรวจสอบว่า localStorage ใช้งานได้จริงหรือไม่
-    let isLocalStorageSupported = false;
-    try {
-      const testKey = '__design_log_storage_test__';
-      localStorage.setItem(testKey, '1');
-      localStorage.removeItem(testKey);
-      isLocalStorageSupported = true;
-    } catch (e) {
-      isLocalStorageSupported = false;
-    }
-
-    function safeStorageGet(key) {
-      if (isLocalStorageSupported) {
-        try {
-          const val = localStorage.getItem(key);
-          if (val !== null) return JSON.parse(val);
-        } catch (e) {}
-      }
-      return null;
-    }
-
-    function safeStorageSet(key, data) {
-      if (isLocalStorageSupported) {
-        try {
-          localStorage.setItem(key, JSON.stringify(data));
-        } catch (err) {
-          console.error("Failed to save to localStorage:", err);
-        }
-      }
-    }
-
-    // Google Apps Script Web App URL ค่าเริ่มต้น
-    const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyZsThCBrTc3RriRiaHEnbo70K4qC47yEVjsCnmLtLyaxHTFRImmECb8AEswLD8eXxI/exec';
-    let savedSheetUrl = safeStorageGet(STORAGE_KEY_SHEET_URL);
-    let googleSheetUrl = (savedSheetUrl === 'disconnected') ? '' : (savedSheetUrl || DEFAULT_GOOGLE_SHEET_URL);
-
-    const DEFAULT_LOCATIONS = [
-      '🏢 Office (ออฟฟิศ)',
-      '🏠 WFH (บ้าน)',
-      '📍 On-site (หน้างาน/ลูกค้า)',
-      '☕ Café (ร้านกาแฟ)',
-      '🎨 Photo Studio'
-    ];
-
-    const DEFAULT_CATEGORIES = [
-      '🎨 Key Visual / Artwork',
-      '📱 UI/UX & Web',
-      '👀 แก้งาน (Revision)',
-      '💬 บรีฟ / ประชุม',
-      '⚡ งานด่วนแทรก',
-      '📁 จัดเตรียม Asset'
-    ];
-
-    let locations = safeStorageGet(STORAGE_KEY_LOCATIONS);
-    if (!Array.isArray(locations)) {
-      locations = [...DEFAULT_LOCATIONS];
-      safeStorageSet(STORAGE_KEY_LOCATIONS, locations);
-    }
-
-    let categories = safeStorageGet(STORAGE_KEY_CATEGORIES);
-    if (!Array.isArray(categories)) {
-      categories = [...DEFAULT_CATEGORIES];
-      safeStorageSet(STORAGE_KEY_CATEGORIES, categories);
-    }
-
-    let timelineEvents = safeStorageGet(STORAGE_KEY_EVENTS);
-    if (!Array.isArray(timelineEvents)) {
-      timelineEvents = [];
-      safeStorageSet(STORAGE_KEY_EVENTS, timelineEvents);
-    }
-
-    // Daily Shifts / Attendance Data ({ 'YYYY-MM-DD': { location, checkIn, checkOut } })
-    let attendances = safeStorageGet(STORAGE_KEY_ATTENDANCE);
-    if (!attendances || typeof attendances !== 'object' || Array.isArray(attendances)) {
-      attendances = {};
-      safeStorageSet(STORAGE_KEY_ATTENDANCE, attendances);
-    }
-
-    function saveEventsToStorage() {
-      safeStorageSet(STORAGE_KEY_EVENTS, timelineEvents);
-    }
-
-    function saveLocationsToStorage() {
-      safeStorageSet(STORAGE_KEY_LOCATIONS, locations);
-    }
-
-    function saveCategoriesToStorage() {
-      safeStorageSet(STORAGE_KEY_CATEGORIES, categories);
-    }
-
-    function saveAttendanceToStorage() {
-      safeStorageSet(STORAGE_KEY_ATTENDANCE, attendances);
-    }
-
-    // Helpers
     function formatDateKey(dateObj) {
       if (!dateObj) return '';
       if (typeof dateObj === 'string') return normalizeDateStr(dateObj);
@@ -921,7 +1080,6 @@
       return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
     }
 
-    // Mobile View Toggle
     function switchMobileView(view) {
       const secCal = document.getElementById('sectionCal');
       const secTimeline = document.getElementById('sectionTimeline');
@@ -944,16 +1102,16 @@
     // Location Management
     function setupLocationSelect(selectedVal = '') {
       const select = document.getElementById('entryLocation');
-      select.innerHTML = '';
-      locations.forEach(loc => {
-        const opt = new Option(loc, loc);
-        select.add(opt);
-      });
-      if (selectedVal && locations.includes(selectedVal)) {
-        select.value = selectedVal;
+      if (select) {
+        select.innerHTML = '';
+        locations.forEach(loc => {
+          const opt = new Option(loc, loc);
+          select.add(opt);
+        });
+        if (selectedVal && locations.includes(selectedVal)) {
+          select.value = selectedVal;
+        }
       }
-
-      // อัปเดต Dropdown สถานที่ประจำวัน (Daily Shift Location)
       setupDailyShiftLocationSelect();
     }
 
@@ -1011,10 +1169,7 @@
         setupLocationSelect(val);
         showToast(`เพิ่มสถานที่ "${val}" แล้ว`);
 
-        // ซิงค์การตั้งค่าสถานที่ขึ้น Google Sheets อัตโนมัติ
-        if (googleSheetUrl) {
-          pushAllToGoogleSheets();
-        }
+        if (googleSheetUrl) pushAllToGoogleSheets();
       }
       input.value = '';
     }
@@ -1027,15 +1182,13 @@
       setupLocationSelect();
       showToast(`ลบสถานที่ "${removed}" แล้ว`);
 
-      // ซิงค์การตั้งค่าสถานที่ขึ้น Google Sheets อัตโนมัติ
-      if (googleSheetUrl) {
-        pushAllToGoogleSheets();
-      }
+      if (googleSheetUrl) pushAllToGoogleSheets();
     }
 
     // Category Management
     function setupCategorySelect(selectedVal = '') {
       const select = document.getElementById('entryCategory');
+      if (!select) return;
       select.innerHTML = '';
       categories.forEach(cat => {
         const opt = new Option(cat, cat);
@@ -1084,6 +1237,8 @@
         saveCategoriesToStorage();
         renderCategoryList();
         setupCategorySelect(val);
+        showToast(`เพิ่มหมวดหมู่ "${val}" แล้ว`);
+        if (googleSheetUrl) pushAllToGoogleSheets();
       }
       input.value = '';
     }
@@ -1093,12 +1248,13 @@
       saveCategoriesToStorage();
       renderCategoryList();
       setupCategorySelect();
+      if (googleSheetUrl) pushAllToGoogleSheets();
     }
 
-    // Initialize Hours Dropdown
     function setupTimeSelects() {
       const startSelect = document.getElementById('entryStart');
       const endSelect = document.getElementById('entryEnd');
+      if (!startSelect || !endSelect) return;
       startSelect.innerHTML = '';
       endSelect.innerHTML = '';
 
@@ -1113,10 +1269,11 @@
       endSelect.value = "11";
     }
 
-    // Render Calendar Month
+    // Calendar Rendering
     function renderCalendar() {
       const monthYearTitle = document.getElementById('calendarMonthYear');
       const grid = document.getElementById('calendarDaysGrid');
+      if (!grid) return;
       grid.innerHTML = '';
 
       const thaiFullMonths = [
@@ -1127,30 +1284,38 @@
       const year = currentViewingDate.getFullYear();
       const month = currentViewingDate.getMonth();
 
-      monthYearTitle.innerText = `${thaiFullMonths[month]} ${year + 543}`;
+      if (monthYearTitle) {
+        monthYearTitle.innerText = `${thaiFullMonths[month]} ${year + 543}`;
+      }
 
       const firstDayIndex = new Date(year, month, 1).getDay();
       const totalDays = new Date(year, month + 1, 0).getDate();
       const prevMonthDays = new Date(year, month, 0).getDate();
 
-      // Empty / Previous month trailing days
+      renderMonthlyHolidayBanner(year, month + 1, totalDays);
+
       for (let i = firstDayIndex - 1; i >= 0; i--) {
         const d = prevMonthDays - i;
         const cell = document.createElement('div');
-        cell.className = 'h-10 sm:h-11 rounded-xl flex flex-col items-center justify-center text-slate-300 text-xs select-none';
+        cell.className = 'h-11 sm:h-12 rounded-xl flex flex-col items-center justify-center text-slate-300 text-xs select-none';
         cell.innerText = d;
         grid.appendChild(cell);
       }
 
-      // Current Month Days
       const todayStr = formatDateKey(today);
 
       for (let d = 1; d <= totalDays; d++) {
         const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const isToday = dateKey === todayStr;
         const isSelected = dateKey === selectedDateStr;
+        const dayOfWeek = new Date(year, month, d).getDay();
+        const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
 
-        // ค้นหา Event โดย Normalize วันที่ก่อนเปรียบเทียบเสมอ
+        const thaiHoliday = getThaiHolidayName(dateKey);
+        const att = attendances[dateKey] || {};
+        const dayType = att.dayType || (thaiHoliday ? 'holiday' : 'work');
+        const isDayOff = (dayType === 'dayoff' || dayType === 'holiday' || dayType === 'vacation' || dayType === 'sick' || dayType === 'business');
+
         const dayEvents = timelineEvents.filter(e => normalizeDateStr(e.date) === dateKey);
         const hasPlan = dayEvents.some(e => e.type === 'plan');
         const hasActual = dayEvents.some(e => e.type === 'actual');
@@ -1158,17 +1323,41 @@
 
         const btn = document.createElement('button');
         btn.onclick = () => selectDate(dateKey);
-        btn.className = `h-10 sm:h-11 rounded-xl flex flex-col items-center justify-center relative transition ${
-          isSelected 
-            ? 'bg-blue-600 text-white font-bold shadow-sm shadow-blue-500/40' 
-            : isToday 
-              ? 'bg-blue-50 text-blue-700 font-bold border border-blue-200' 
-              : 'hover:bg-slate-100 text-slate-700'
-        }`;
+
+        let cellBg = 'hover:bg-slate-100 text-slate-700';
+        if (isSelected) {
+          cellBg = 'bg-blue-600 text-white font-bold shadow-sm shadow-blue-500/40 ring-2 ring-blue-600/30';
+        } else if (isToday) {
+          cellBg = 'bg-blue-50 text-blue-700 font-bold border border-blue-300';
+        } else if (thaiHoliday || dayType === 'holiday') {
+          cellBg = 'bg-rose-50/70 text-rose-700 hover:bg-rose-100/70 border border-rose-200/60 font-semibold';
+        } else if (isDayOff) {
+          cellBg = 'bg-amber-50/70 text-amber-900 hover:bg-amber-100/70 border border-amber-200/60';
+        } else if (isWeekend) {
+          cellBg = 'bg-slate-50/60 text-slate-600 hover:bg-slate-100';
+        }
+
+        btn.className = `h-11 sm:h-12 rounded-xl flex flex-col items-center justify-between p-1 relative transition ${cellBg}`;
+
+        let topTagHtml = '';
+        if (thaiHoliday) {
+          topTagHtml = `<span class="text-[8px] leading-none px-1 py-0.2 rounded font-bold truncate max-w-full ${isSelected ? 'bg-white/30 text-white' : 'bg-rose-100 text-rose-800'}" title="${thaiHoliday}">🇹🇭 ${thaiHoliday}</span>`;
+        } else if (dayType === 'dayoff') {
+          topTagHtml = `<span class="text-[8px] leading-none px-1 py-0.2 rounded font-semibold ${isSelected ? 'bg-white/30 text-white' : 'bg-amber-100 text-amber-800'}">🌴 หยุด</span>`;
+        } else if (dayType === 'vacation') {
+          topTagHtml = `<span class="text-[8px] leading-none px-1 py-0.2 rounded font-semibold ${isSelected ? 'bg-white/30 text-white' : 'bg-indigo-100 text-indigo-800'}">🏖️ ลา</span>`;
+        } else if (dayType === 'sick') {
+          topTagHtml = `<span class="text-[8px] leading-none px-1 py-0.2 rounded font-semibold ${isSelected ? 'bg-white/30 text-white' : 'bg-rose-100 text-rose-800'}">🤒 ป่วย</span>`;
+        } else if (dayType === 'business') {
+          topTagHtml = `<span class="text-[8px] leading-none px-1 py-0.2 rounded font-semibold ${isSelected ? 'bg-white/30 text-white' : 'bg-teal-100 text-teal-800'}">📝 ลากิจ</span>`;
+        }
 
         btn.innerHTML = `
-          <span>${d}</span>
-          <div class="flex gap-0.5 mt-0.5">
+          <div class="w-full flex items-center justify-between text-[10px] leading-none">
+            <span class="${isWeekend && !isSelected ? (dayOfWeek === 0 ? 'text-rose-500 font-bold' : 'text-blue-500 font-bold') : ''}">${d}</span>
+            ${topTagHtml}
+          </div>
+          <div class="flex gap-0.5 mt-auto">
             ${hasPlan ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-blue-500'}"></span>` : ''}
             ${hasActual ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-emerald-300' : 'bg-emerald-500'}"></span>` : ''}
             ${hasUrgent ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-amber-300' : 'bg-amber-500'}"></span>` : ''}
@@ -1179,7 +1368,49 @@
       }
     }
 
-    // Change Month
+    function renderMonthlyHolidayBanner(year, month, totalDays) {
+      const bannerCount = document.getElementById('bannerHolidayCount');
+      const bannerTarget = document.getElementById('bannerHolidayTarget');
+      const bannerSub = document.getElementById('bannerLeaveSubText');
+      const badge = document.getElementById('bannerHolidayStatusBadge');
+
+      let dayOffCount = 0;
+      let holidayCount = 0;
+      let leaveCount = 0;
+
+      for (let d = 1; d <= totalDays; d++) {
+        const dateKey = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const thaiHoliday = getThaiHolidayName(dateKey);
+        const att = attendances[dateKey] || {};
+        const dayType = att.dayType || (thaiHoliday ? 'holiday' : 'work');
+
+        if (dayType === 'holiday' || thaiHoliday) {
+          holidayCount++;
+        } else if (dayType === 'dayoff') {
+          dayOffCount++;
+        } else if (dayType === 'vacation' || dayType === 'sick' || dayType === 'business') {
+          leaveCount++;
+        }
+      }
+
+      const totalOffThisMonth = dayOffCount + holidayCount + leaveCount;
+      const target = holidaySettings.targetDaysOff || 8;
+
+      if (bannerCount) bannerCount.innerText = totalOffThisMonth;
+      if (bannerTarget) bannerTarget.innerText = target;
+      if (bannerSub) bannerSub.innerText = `วันหยุด: ${dayOffCount} วัน | นักขัตฤกษ์: ${holidayCount} วัน | วันลา: ${leaveCount} วัน`;
+
+      if (badge) {
+        if (totalOffThisMonth >= target) {
+          badge.innerText = `ครบตามเป้า (${totalOffThisMonth}/${target})`;
+          badge.className = 'text-[10px] px-1.5 py-0.2 rounded font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+        } else {
+          badge.innerText = `เหลืออีก ${target - totalOffThisMonth} วัน`;
+          badge.className = 'text-[10px] px-1.5 py-0.2 rounded font-semibold bg-white border border-amber-300 text-amber-800';
+        }
+      }
+    }
+
     function changeMonth(direction) {
       currentViewingDate.setMonth(currentViewingDate.getMonth() + direction);
       renderCalendar();
@@ -1198,23 +1429,30 @@
       renderSelectedDay();
     }
 
-    // Render Timeline & Day Card
+    // Selected Day Rendering
     function renderSelectedDay() {
       const cleanSelectedDate = normalizeDateStr(selectedDateStr);
       document.getElementById('selectedDateTitle').innerText = formatThaiDate(cleanSelectedDate);
 
-      // Render Daily Shift & Attendance for the selected date
+      const thaiHoliday = getThaiHolidayName(cleanSelectedDate);
+      const holidayNoticeElem = document.getElementById('selectedDateHolidayNotice');
+      const holidayNoticeText = document.getElementById('holidayNoticeText');
+
+      if (thaiHoliday) {
+        holidayNoticeText.innerText = `วันหยุดนักขัตฤกษ์: ${thaiHoliday}`;
+        holidayNoticeElem.classList.remove('hidden');
+      } else {
+        holidayNoticeElem.classList.add('hidden');
+      }
+
       renderDailyShiftUI(cleanSelectedDate);
 
-      // ค้นหา Event โดยเปรียบเทียบกับวันที่ที่ถูก Normalize แล้ว
       const dayEvents = timelineEvents.filter(e => normalizeDateStr(e.date) === cleanSelectedDate);
 
-      // Calculate Total Actual Hours
       const actualEvents = dayEvents.filter(e => e.type === 'actual');
       const totalActualHours = actualEvents.reduce((acc, curr) => acc + (curr.endHour - curr.startHour), 0);
       document.getElementById('dayTotalHours').innerText = `ทำจริง: ${totalActualHours.toFixed(1)} ชม.`;
 
-      // Render Day Task Summary list on Left Card
       const summaryContainer = document.getElementById('dayTaskSummaryList');
       summaryContainer.innerHTML = '';
 
@@ -1262,7 +1500,6 @@
         });
       }
 
-      // Render Timeline Slots (Right Side)
       renderTimelineSlots(dayEvents);
     }
 
@@ -1287,13 +1524,12 @@
         container.appendChild(row);
       }
 
-      const rowHeight = 64; // height of each hour slot in px
+      const rowHeight = 64;
 
       dayEvents.forEach(ev => {
         const duration = ev.endHour - ev.startHour;
         const topOffset = (ev.startHour - startH) * rowHeight;
         const height = duration * rowHeight;
-
         const isPlan = ev.type === 'plan';
 
         let bgClass = isPlan 
@@ -1332,23 +1568,79 @@
       });
     }
 
-    // ==========================================
-    // DAILY SHIFT & ATTENDANCE SYSTEM
-    // ==========================================
+    // Daily Shift & Attendance System
     function renderDailyShiftUI(dateStr) {
       const shiftLoc = document.getElementById('dailyShiftLocation');
       const shiftIn = document.getElementById('dailyShiftCheckIn');
       const shiftOut = document.getElementById('dailyShiftCheckOut');
       const shiftBadge = document.getElementById('shiftDurationBadge');
+      const dayTypeSelect = document.getElementById('dailyDayTypeSelect');
+      const dayTypeBadge = document.getElementById('selectedDayTypeBadge');
+      const workInputs = document.getElementById('attendanceWorkInputs');
+      const dayOffBox = document.getElementById('dayOffNoticeBox');
+      const dayOffText = document.getElementById('dayOffNoticeText');
 
       setupDailyShiftLocationSelect();
 
       const record = attendances[dateStr] || {};
+      const thaiHoliday = getThaiHolidayName(dateStr);
+      const currentDayType = record.dayType || (thaiHoliday ? 'holiday' : 'work');
+
+      if (dayTypeSelect) dayTypeSelect.value = currentDayType;
       if (shiftLoc) shiftLoc.value = record.location || (locations[0] || '');
       if (shiftIn) shiftIn.value = record.checkIn || '';
       if (shiftOut) shiftOut.value = record.checkOut || '';
 
+      const dayTypeLabels = {
+        'work': { label: '💼 วันทำงานปกติ', class: 'bg-blue-50 text-blue-700 border border-blue-200' },
+        'dayoff': { label: '🌴 วันหยุดประจำสัปดาห์', class: 'bg-amber-50 text-amber-800 border border-amber-300' },
+        'holiday': { label: thaiHoliday ? `🇹🇭 ${thaiHoliday}` : '🇹🇭 วันหยุดนักขัตฤกษ์', class: 'bg-rose-50 text-rose-700 border border-rose-300' },
+        'vacation': { label: '🏖️ ลาพักร้อน', class: 'bg-indigo-50 text-indigo-700 border border-indigo-200' },
+        'sick': { label: '🤒 ลาป่วย', class: 'bg-rose-50 text-rose-700 border border-rose-200' },
+        'business': { label: '📝 ลากิจ', class: 'bg-teal-50 text-teal-700 border border-teal-200' }
+      };
+
+      const info = dayTypeLabels[currentDayType] || dayTypeLabels['work'];
+      if (dayTypeBadge) {
+        dayTypeBadge.innerText = info.label;
+        dayTypeBadge.className = `text-[10px] px-2 py-0.5 rounded-full font-bold ${info.class}`;
+      }
+
+      if (currentDayType === 'work') {
+        if (workInputs) workInputs.classList.remove('hidden');
+        if (dayOffBox) dayOffBox.classList.add('hidden');
+      } else {
+        if (workInputs) workInputs.classList.add('hidden');
+        if (dayOffBox) {
+          dayOffBox.classList.remove('hidden');
+          if (dayOffText) {
+            dayOffText.innerText = (currentDayType === 'holiday' && thaiHoliday) 
+              ? `วันหยุดนักขัตฤกษ์: ${thaiHoliday}` 
+              : `สถานะวันนี้: ${info.label}`;
+          }
+        }
+      }
+
       updateShiftBadge(record.checkIn, record.checkOut, shiftBadge);
+    }
+
+    function updateDailyDayType(newType) {
+      const cleanDate = normalizeDateStr(selectedDateStr);
+      if (!attendances[cleanDate]) {
+        attendances[cleanDate] = {
+          location: locations[0] || '',
+          checkIn: '',
+          checkOut: ''
+        };
+      }
+      attendances[cleanDate].dayType = newType;
+      saveAttendanceToStorage();
+
+      renderCalendar();
+      renderSelectedDay();
+      showToast('อัปเดตสถานะวันทำงาน/วันหยุดแล้ว');
+
+      if (googleSheetUrl) pushAllToGoogleSheets();
     }
 
     function updateShiftBadge(checkIn, checkOut, badgeElem) {
@@ -1359,7 +1651,7 @@
         const [h1, m1] = checkIn.split(':').map(Number);
         const [h2, m2] = checkOut.split(':').map(Number);
         let diffMinutes = (h2 * 60 + m2) - (h1 * 60 + m1);
-        if (diffMinutes < 0) diffMinutes += 24 * 60; // ข้ามเที่ยงคืน
+        if (diffMinutes < 0) diffMinutes += 24 * 60;
         const hours = (diffMinutes / 60).toFixed(1);
         badgeElem.innerText = `กะงาน: ${hours} ชม.`;
         badgeElem.className = 'text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200';
@@ -1384,14 +1676,10 @@
 
       attendances[cleanDate][field] = value;
       saveAttendanceToStorage();
-
       updateShiftBadge(attendances[cleanDate].checkIn, attendances[cleanDate].checkOut);
       showToast('บันทึกเวลากะงานแล้ว');
 
-      // Sync to Google Sheets if connected
-      if (googleSheetUrl) {
-        pushAllToGoogleSheets();
-      }
+      if (googleSheetUrl) pushAllToGoogleSheets();
     }
 
     function setCurrentShiftTime(field) {
@@ -1514,7 +1802,6 @@
       saveEventsToStorage();
       closeModal();
 
-      // Cloud Sync to Google Sheets
       if (googleSheetUrl) {
         const itemToSync = currentEditingId 
           ? timelineEvents.find(e => e.id === currentEditingId)
@@ -1572,9 +1859,7 @@
       }
     }
 
-    // ==========================================
-    // GOOGLE SHEETS CLOUD INTEGRATION SYSTEM
-    // ==========================================
+    // Google Sheets Cloud Integration
     function openGoogleSheetModal() {
       document.getElementById('googleSheetUrlInput').value = googleSheetUrl;
       updateCloudStatusUI();
@@ -1690,7 +1975,6 @@
       );
     }
 
-    // Pull events and settings from Google Sheets with Smart Merge
     async function pullFromGoogleSheets(silent = false) {
       if (!googleSheetUrl) return;
       if (!silent) showToast('กำลังดึงข้อมูลจาก Google Sheets...');
@@ -1704,7 +1988,6 @@
           if (Array.isArray(data.events)) {
             const normalizedSheetEvents = data.events.map(normalizeEvent).filter(Boolean);
 
-            // Smart Merge: รวมข้อมูลระหว่างในเครื่องกับ Google Sheets ตาม ID ไม่ทับทิ้ง
             const eventMap = new Map();
             timelineEvents.forEach(ev => {
               const norm = normalizeEvent(ev);
@@ -1717,7 +2000,6 @@
             timelineEvents = Array.from(eventMap.values());
             saveEventsToStorage();
 
-            // หากในชีตยังว่างอยู่เลย แต่ในเครื่องมีข้อมูล ให้ซิงค์ขึ้นชีตให้ทันที
             if (normalizedSheetEvents.length === 0 && timelineEvents.length > 0) {
               pushAllToGoogleSheets();
             }
@@ -1748,7 +2030,6 @@
       }
     }
 
-    // Push all events and settings to Google Sheets
     async function pushAllToGoogleSheets() {
       if (!googleSheetUrl) return;
 
@@ -1769,7 +2050,6 @@
       }
     }
 
-    // Sync a single event on add/edit/delete
     async function syncEventToGoogleSheet(eventData, isDelete = false) {
       if (!googleSheetUrl) return;
 
@@ -1804,16 +2084,16 @@
       showToast('คัดลอกโค้ด Apps Script สำเร็จ');
     }
 
-    // ==========================================
-    // BACKUP & IMPORT SYSTEM
-    // ==========================================
+    // Backup & Import
     function exportFullBackupJSON() {
       const backupData = {
         version: '2.0',
         exportDate: new Date().toISOString(),
         timelineEvents: timelineEvents,
         categories: categories,
-        locations: locations
+        locations: locations,
+        attendances: attendances,
+        holidaySettings: holidaySettings
       };
 
       const jsonStr = JSON.stringify(backupData, null, 2);
@@ -1845,11 +2125,15 @@
           let importedEvents = [];
           let importedCategories = [];
           let importedLocations = [];
+          let importedAttendances = {};
+          let importedHolidays = null;
 
           if (parsed.timelineEvents && Array.isArray(parsed.timelineEvents)) {
             importedEvents = parsed.timelineEvents;
             importedCategories = parsed.categories || [];
             importedLocations = parsed.locations || [];
+            importedAttendances = parsed.attendances || {};
+            importedHolidays = parsed.holidaySettings || null;
           } else if (Array.isArray(parsed)) {
             importedEvents = parsed;
           } else {
@@ -1869,10 +2153,14 @@
               timelineEvents = importedEvents;
               if (importedCategories.length > 0) categories = importedCategories;
               if (importedLocations.length > 0) locations = importedLocations;
+              if (importedAttendances && Object.keys(importedAttendances).length > 0) attendances = importedAttendances;
+              if (importedHolidays) holidaySettings = importedHolidays;
               
               saveEventsToStorage();
               saveCategoriesToStorage();
               saveLocationsToStorage();
+              saveAttendanceToStorage();
+              saveHolidaySettingsToStorage();
 
               setupCategorySelect();
               setupLocationSelect();
@@ -1894,9 +2182,7 @@
       reader.readAsText(file);
     }
 
-    // ==========================================
-    // EXPORT TO EXCEL / CSV
-    // ==========================================
+    // Export to Excel / CSV
     function exportToExcel() {
       if (!timelineEvents || timelineEvents.length === 0) {
         showToast("ยังไม่มีข้อมูลบันทึกงานในระบบ", "error");
@@ -1978,9 +2264,7 @@
       showToast('Export Excel สำเร็จแล้ว');
     }
 
-    // ==========================================
-    // DAILY SNAPSHOT / CAPTURE TO IMAGE
-    // ==========================================
+    // Daily Snapshot / Capture to Image
     let currentSnapshotBlob = null;
 
     async function generateDailySnapshot() {
@@ -1998,8 +2282,31 @@
       const dayEvents = timelineEvents.filter(e => normalizeDateStr(e.date) === cleanDate);
       document.getElementById('snapshotCardDate').innerText = formatThaiDate(cleanDate);
 
-      // Render Attendance info on Snapshot Card
       const att = attendances[cleanDate] || {};
+      const thaiHoliday = getThaiHolidayName(cleanDate);
+      const dayType = att.dayType || (thaiHoliday ? 'holiday' : 'work');
+
+      const tagElem = document.getElementById('snapshotDayTypeTag');
+      const dotElem = document.getElementById('snapshotStatusDot');
+
+      if (dayType === 'work') {
+        tagElem.innerText = 'วันทำงาน';
+        tagElem.className = 'text-[10px] px-2 py-0.5 rounded font-bold bg-blue-100 text-blue-800';
+        dotElem.className = 'w-2 h-2 rounded-full bg-emerald-500';
+      } else if (dayType === 'holiday' || thaiHoliday) {
+        tagElem.innerText = thaiHoliday ? `🇹🇭 ${thaiHoliday}` : '🇹🇭 นักขัตฤกษ์';
+        tagElem.className = 'text-[10px] px-2 py-0.5 rounded font-bold bg-rose-100 text-rose-800';
+        dotElem.className = 'w-2 h-2 rounded-full bg-rose-500';
+      } else if (dayType === 'dayoff') {
+        tagElem.innerText = '🌴 วันหยุด';
+        tagElem.className = 'text-[10px] px-2 py-0.5 rounded font-bold bg-amber-100 text-amber-800';
+        dotElem.className = 'w-2 h-2 rounded-full bg-amber-500';
+      } else {
+        tagElem.innerText = dayType === 'vacation' ? '🏖️ ลาพักร้อน' : (dayType === 'sick' ? '🤒 ลาป่วย' : '📝 ลากิจ');
+        tagElem.className = 'text-[10px] px-2 py-0.5 rounded font-bold bg-indigo-100 text-indigo-800';
+        dotElem.className = 'w-2 h-2 rounded-full bg-indigo-500';
+      }
+
       document.getElementById('snapshotShiftLocation').innerText = att.location || '🏢 Office';
       document.getElementById('snapshotShiftIn').innerText = att.checkIn || '-';
       document.getElementById('snapshotShiftOut').innerText = att.checkOut || '-';
@@ -2008,56 +2315,62 @@
       if (att.checkIn && att.checkOut) {
         const [h1, m1] = att.checkIn.split(':').map(Number);
         const [h2, m2] = att.checkOut.split(':').map(Number);
-        let diffMinutes = (h2 * 60 + m2) - (h1 * 60 + m1);
-        if (diffMinutes < 0) diffMinutes += 24 * 60;
-        durationText = `${(diffMinutes / 60).toFixed(1)} ชม.`;
+        let diff = (h2 * 60 + m2) - (h1 * 60 + m1);
+        if (diff < 0) diff += 24 * 60;
+        durationText = `${(diff / 60).toFixed(1)} ชม.`;
       }
       document.getElementById('snapshotShiftDuration').innerText = durationText;
 
-      const actuals = dayEvents.filter(e => e.type === 'actual');
-      const totalHours = actuals.reduce((acc, curr) => acc + (curr.endHour - curr.startHour), 0);
-      document.getElementById('snapshotCardTotalHours').innerText = `ทำจริงรวม: ${totalHours.toFixed(1)} ชม.`;
-
       const planCount = dayEvents.filter(e => e.type === 'plan').length;
-      const actualCount = actuals.length;
-      const urgentCount = dayEvents.filter(e => (e.category && (e.category.includes('ด่วน') || e.category.includes('แก้งาน')))).length;
+      const actualCount = dayEvents.filter(e => e.type === 'actual').length;
+      const urgentCount = dayEvents.filter(e => e.category && (e.category.includes('ด่วน') || e.category.includes('แก้') || e.category.includes('Revision'))).length;
+      const actualHours = dayEvents.filter(e => e.type === 'actual').reduce((sum, e) => sum + (e.endHour - e.startHour), 0);
 
-      document.getElementById('snapshotCountPlan').innerText = `${planCount} งาน`;
-      document.getElementById('snapshotCountActual').innerText = `${actualCount} งาน`;
-      document.getElementById('snapshotCountUrgent').innerText = `${urgentCount} งาน`;
+      document.getElementById('snapshotCountPlan').innerText = `${planCount} รายการ`;
+      document.getElementById('snapshotCountActual').innerText = `${actualCount} รายการ`;
+      document.getElementById('snapshotCountUrgent').innerText = `${urgentCount} รายการ`;
+      document.getElementById('snapshotCardTotalHours').innerText = `ทำจริง: ${actualHours.toFixed(1)} ชม.`;
 
-      const container = document.getElementById('snapshotItemsContainer');
-      container.innerHTML = '';
+      const itemsContainer = document.getElementById('snapshotItemsContainer');
+      itemsContainer.innerHTML = '';
 
       if (dayEvents.length === 0) {
-        container.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs italic">ไม่มีบันทึกหรือแพลนงานในวันนี้</div>`;
+        itemsContainer.innerHTML = `
+          <div class="text-center py-6 text-slate-400 text-xs">
+            ไม่มีบันทึกหรือแพลนงานในวันนี้
+          </div>
+        `;
       } else {
         dayEvents.sort((a, b) => a.startHour - b.startHour).forEach(ev => {
           const item = document.createElement('div');
           const isPlan = ev.type === 'plan';
-          const bg = isPlan ? 'bg-blue-50/70 border-blue-200' : 'bg-emerald-50/70 border-emerald-200';
-          const badgeBg = isPlan ? 'bg-blue-100 text-blue-800' : 'bg-emerald-100 text-emerald-800';
+          item.className = `p-2.5 rounded-xl border text-xs flex items-start justify-between gap-2 ${
+            isPlan ? 'bg-blue-50/60 border-blue-100' : 'bg-emerald-50/60 border-emerald-100'
+          }`;
 
-          item.className = `p-2.5 rounded-xl border text-xs flex items-start justify-between gap-2 ${bg}`;
           item.innerHTML = `
-            <div class="flex-1">
-              <div class="flex items-center gap-1.5 mb-1">
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${badgeBg}">${isPlan ? 'แพลน' : 'ทำจริง'}</span>
-                <span class="font-bold text-slate-700">${formatTimeLabel(ev.startHour)} - ${formatTimeLabel(ev.endHour)}</span>
-                ${ev.location ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-slate-200 text-slate-700">${ev.location}</span>` : ''}
-                ${ev.category ? `<span class="text-[10px] text-slate-500 font-medium">(${ev.category})</span>` : ''}
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 mb-1 text-[11px]">
+                <span class="font-bold px-1.5 py-0.5 rounded ${isPlan ? 'bg-blue-100 text-blue-800' : 'bg-emerald-100 text-emerald-800'}">
+                  ${isPlan ? 'แพลน' : 'ทำจริง'}
+                </span>
+                <span class="text-slate-500 font-medium">${formatTimeLabel(ev.startHour)} - ${formatTimeLabel(ev.endHour)}</span>
+                ${ev.location ? `<span class="text-slate-500 font-medium truncate max-w-[120px]">• ${ev.location}</span>` : ''}
               </div>
-              <p class="font-bold text-slate-900 text-xs">${ev.title}</p>
-              ${ev.notes ? `<p class="text-slate-500 text-[11px] mt-0.5 italic">${ev.notes}</p>` : ''}
+              <div class="font-bold text-slate-800 text-xs">${ev.title}</div>
+              ${ev.notes ? `<div class="text-[11px] text-slate-500 mt-0.5 italic truncate">${ev.notes}</div>` : ''}
+            </div>
+            <div class="text-[10px] font-semibold text-slate-500 px-2 py-0.5 rounded bg-white/80 border border-slate-200 shrink-0">
+              ${ev.category || ''}
             </div>
           `;
-          container.appendChild(item);
+          itemsContainer.appendChild(item);
         });
       }
 
       try {
-        const offscreenNode = document.getElementById('offscreenReportCard');
-        const canvas = await html2canvas(offscreenNode, {
+        const reportCard = document.getElementById('offscreenReportCard');
+        const canvas = await html2canvas(reportCard, {
           scale: 2,
           useCORS: true,
           backgroundColor: '#ffffff'
@@ -2065,52 +2378,236 @@
 
         const dataUrl = canvas.toDataURL('image/png');
         previewImg.src = dataUrl;
-
-        const downloadLink = document.getElementById('downloadSnapshotLink');
-        downloadLink.href = dataUrl;
-        downloadLink.download = `Work_Report_${selectedDateStr}.png`;
+        document.getElementById('downloadSnapshotLink').href = dataUrl;
+        document.getElementById('downloadSnapshotLink').download = `daily_report_${cleanDate}.png`;
 
         canvas.toBlob(blob => {
           currentSnapshotBlob = blob;
-        }, 'image/png');
+        });
 
         loading.classList.add('hidden');
         previewImg.classList.remove('hidden');
       } catch (err) {
-        console.error('Snapshot failed:', err);
-        loading.innerHTML = `<p class="text-xs text-rose-500">เกิดข้อผิดพลาดในการสร้างรูปภาพ</p>`;
+        console.error('Failed to capture:', err);
+        loading.innerHTML = `<p class="text-rose-500 text-xs">ไม่สามารถสร้างรูปภาพได้: ${err.message}</p>`;
+      }
+    }
+
+    async function copySnapshotImage() {
+      if (!currentSnapshotBlob) {
+        showToast('ยังไม่มีรูปที่สร้างไว้', 'error');
+        return;
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.write) {
+          await navigator.clipboard.write([
+            new ClipboardItem({ 'image/png': currentSnapshotBlob })
+          ]);
+          const notice = document.getElementById('snapshotStatusNotice');
+          notice.classList.remove('hidden');
+          setTimeout(() => notice.classList.add('hidden'), 3000);
+          showToast('คัดลอกรูปภาพลง Clipboard สำเร็จแล้ว!');
+        } else {
+          showToast('เบราว์เซอร์ไม่รองรับการคัดลอกรูป กรุณากดปุ่มบันทึกภาพแทน', 'error');
+        }
+      } catch (err) {
+        console.error('Copy image failed:', err);
+        showToast('ไม่สามารถคัดลอกรูปได้ กรุณากดบันทึกภาพแทน', 'error');
       }
     }
 
     function closeSnapshotModal() {
       document.getElementById('snapshotModal').classList.add('hidden');
+      currentSnapshotBlob = null;
     }
 
-    async function copySnapshotImage() {
-      if (!currentSnapshotBlob) return;
-      const notice = document.getElementById('snapshotStatusNotice');
+    // Holiday & Day Off Modal Management
+    function openHolidayModal() {
+      const modal = document.getElementById('holidayManagerModal');
+      document.getElementById('targetDaysOffInput').value = holidaySettings.targetDaysOff || 8;
+      
+      const year = currentViewingDate.getFullYear();
+      const month = currentViewingDate.getMonth();
+      const thaiFullMonths = [
+        'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+        'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+      ];
+      document.getElementById('modalHolidayMonthLabel').innerText = `(${thaiFullMonths[month]} ${year + 543})`;
 
-      try {
-        if (navigator.clipboard && navigator.clipboard.write) {
-          const item = new ClipboardItem({ 'image/png': currentSnapshotBlob });
-          await navigator.clipboard.write([item]);
-          notice.innerText = 'คัดลอกรูปภาพแล้ว! สามารถกด Ctrl+V วางใน LINE ได้เลย';
-          notice.classList.remove('hidden');
-          setTimeout(() => notice.classList.add('hidden'), 4000);
-        } else {
-          notice.innerText = 'คลิกขวาที่รูปด้านบน แล้วเลือก "Copy Image" ได้เลยครับ';
-          notice.classList.remove('hidden');
+      renderModalHolidaysList(year, month);
+      modal.classList.remove('hidden');
+    }
+
+    function closeHolidayModal() {
+      document.getElementById('holidayManagerModal').classList.add('hidden');
+    }
+
+    function renderModalHolidaysList(year, month) {
+      const container = document.getElementById('modalHolidaysListContainer');
+      container.innerHTML = '';
+
+      const totalDays = new Date(year, month + 1, 0).getDate();
+      let hasItem = false;
+
+      for (let d = 1; d <= totalDays; d++) {
+        const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const thaiHoliday = getThaiHolidayName(dateKey);
+        const att = attendances[dateKey] || {};
+        const dayType = att.dayType || (thaiHoliday ? 'holiday' : 'work');
+
+        if (dayType !== 'work' || thaiHoliday) {
+          hasItem = true;
+          const item = document.createElement('div');
+          item.className = 'p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs flex items-center justify-between';
+
+          let typeLabel = '🌴 วันหยุด';
+          let badgeClass = 'bg-amber-100 text-amber-800';
+
+          if (thaiHoliday || dayType === 'holiday') {
+            typeLabel = thaiHoliday ? `🇹🇭 ${thaiHoliday}` : '🇹🇭 นักขัตฤกษ์';
+            badgeClass = 'bg-rose-100 text-rose-800';
+          } else if (dayType === 'vacation') {
+            typeLabel = '🏖️ ลาพักร้อน';
+            badgeClass = 'bg-indigo-100 text-indigo-800';
+          } else if (dayType === 'sick') {
+            typeLabel = '🤒 ลาป่วย';
+            badgeClass = 'bg-rose-100 text-rose-800';
+          } else if (dayType === 'business') {
+            typeLabel = '📝 ลากิจ';
+            badgeClass = 'bg-teal-100 text-teal-800';
+          }
+
+          item.innerHTML = `
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-800">${d} ${new Date(year, month, d).toLocaleDateString('th-TH', { weekday: 'short' })}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${badgeClass}">${typeLabel}</span>
+            </div>
+            <button onclick="clearSingleDayOff('${dateKey}')" class="text-slate-400 hover:text-rose-600 p-1" title="เปลี่ยนเป็นวันทำงานปกติ">
+              <i class="ph-bold ph-x"></i>
+            </button>
+          `;
+          container.appendChild(item);
         }
-      } catch (e) {
-        console.warn('Clipboard write image failed:', e);
-        notice.innerText = 'คลิกขวาที่รูปด้านบน แล้วกด "คัดลอกรูปภาพ" (Copy image)';
-        notice.classList.remove('hidden');
       }
+
+      if (!hasItem) {
+        container.innerHTML = `<div class="text-center py-4 text-xs text-slate-400">ยังไม่มีการบันทึกวันหยุดหรือวันลาในเดือนนี้</div>`;
+      }
+    }
+
+    function clearSingleDayOff(dateKey) {
+      if (attendances[dateKey]) {
+        attendances[dateKey].dayType = 'work';
+        saveAttendanceToStorage();
+      }
+      if (holidaySettings.customHolidays && holidaySettings.customHolidays[dateKey]) {
+        delete holidaySettings.customHolidays[dateKey];
+        saveHolidaySettingsToStorage();
+      }
+
+      const year = currentViewingDate.getFullYear();
+      const month = currentViewingDate.getMonth();
+      renderModalHolidaysList(year, month);
+      renderCalendar();
+      renderSelectedDay();
+      showToast('เปลี่ยนเป็นวันทำงานปกติแล้ว');
+
+      if (googleSheetUrl) pushAllToGoogleSheets();
+    }
+
+    function markAllWeekendsAsDayOff() {
+      const year = currentViewingDate.getFullYear();
+      const month = currentViewingDate.getMonth();
+      const totalDays = new Date(year, month + 1, 0).getDate();
+
+      for (let d = 1; d <= totalDays; d++) {
+        const dayOfWeek = new Date(year, month, d).getDay();
+        if (dayOfWeek === 0 || dayOfWeek === 6) {
+          const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          if (!attendances[dateKey]) attendances[dateKey] = { location: locations[0] || '', checkIn: '', checkOut: '' };
+          attendances[dateKey].dayType = 'dayoff';
+        }
+      }
+
+      saveAttendanceToStorage();
+      renderModalHolidaysList(year, month);
+      renderCalendar();
+      renderSelectedDay();
+      showToast('ตั้งค่าวันเสาร์-อาทิตย์เป็นวันหยุดเรียบร้อยแล้ว');
+
+      if (googleSheetUrl) pushAllToGoogleSheets();
+    }
+
+    function clearMonthDaysOff() {
+      const year = currentViewingDate.getFullYear();
+      const month = currentViewingDate.getMonth();
+      const totalDays = new Date(year, month + 1, 0).getDate();
+
+      for (let d = 1; d <= totalDays; d++) {
+        const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        if (attendances[dateKey]) {
+          attendances[dateKey].dayType = 'work';
+        }
+      }
+
+      saveAttendanceToStorage();
+      renderModalHolidaysList(year, month);
+      renderCalendar();
+      renderSelectedDay();
+      showToast('ล้างวันหยุดเดือนนี้เป็นวันทำงานปกติแล้ว');
+
+      if (googleSheetUrl) pushAllToGoogleSheets();
+    }
+
+    function addCustomHoliday() {
+      const dateInput = document.getElementById('newCustomHolidayDate');
+      const nameInput = document.getElementById('newCustomHolidayName');
+      const dateVal = dateInput.value;
+      const nameVal = nameInput.value.trim();
+
+      if (!dateVal || !nameVal) {
+        showToast('กรุณาระบุทั้งวันที่และชื่อวันหยุด', 'error');
+        return;
+      }
+
+      if (!holidaySettings.customHolidays) holidaySettings.customHolidays = {};
+      holidaySettings.customHolidays[dateVal] = nameVal;
+
+      if (!attendances[dateVal]) attendances[dateVal] = { location: locations[0] || '', checkIn: '', checkOut: '' };
+      attendances[dateVal].dayType = 'holiday';
+
+      saveHolidaySettingsToStorage();
+      saveAttendanceToStorage();
+
+      dateInput.value = '';
+      nameInput.value = '';
+
+      const year = currentViewingDate.getFullYear();
+      const month = currentViewingDate.getMonth();
+      renderModalHolidaysList(year, month);
+      renderCalendar();
+      renderSelectedDay();
+      showToast(`เพิ่มวันหยุดพิเศษ "${nameVal}" แล้ว`);
+
+      if (googleSheetUrl) pushAllToGoogleSheets();
+    }
+
+    function saveHolidaySettings() {
+      const targetVal = parseInt(document.getElementById('targetDaysOffInput').value, 10);
+      if (!isNaN(targetVal) && targetVal >= 0) {
+        holidaySettings.targetDaysOff = targetVal;
+        saveHolidaySettingsToStorage();
+      }
+
+      closeHolidayModal();
+      renderCalendar();
+      showToast('บันทึกเป้าหมายวันหยุดเรียบร้อยแล้ว');
+
+      if (googleSheetUrl) pushAllToGoogleSheets();
     }
 
     // Window Load Initialization
     window.onload = function () {
-      // ทำความสะอาดข้อมูลเดิมในเครื่องก่อนเรนเดอร์เสมอ
       if (Array.isArray(timelineEvents)) {
         timelineEvents = timelineEvents.map(normalizeEvent).filter(Boolean);
       } else {
@@ -2124,7 +2621,6 @@
       renderSelectedDay();
       updateCloudStatusUI();
 
-      // Auto-sync with Google Sheets
       if (googleSheetUrl) {
         pullFromGoogleSheets(true);
       }
