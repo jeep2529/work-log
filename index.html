@@ -2015,9 +2015,13 @@
               saveLocationsToStorage();
               setupLocationSelect();
             }
-            if (data.settings.attendances && typeof data.settings.attendances === 'object') {
+            if (data.settings.attendances && typeof data.settings.attendances === 'object' && Object.keys(data.settings.attendances).length > 0) {
               attendances = { ...attendances, ...data.settings.attendances };
               saveAttendanceToStorage();
+            }
+            if (data.settings.holidaySettings && typeof data.settings.holidaySettings === 'object') {
+              holidaySettings = { ...holidaySettings, ...data.settings.holidaySettings };
+              saveHolidaySettingsToStorage();
             }
           }
           renderCalendar();
@@ -2030,23 +2034,28 @@
       }
     }
 
-    async function pushAllToGoogleSheets() {
+    async function pushAllToGoogleSheets(silent = true) {
       if (!googleSheetUrl) return;
+      if (!silent) showToast('กำลังส่งข้อมูลขึ้น Google Sheets...');
 
       try {
         await fetch(googleSheetUrl, {
           method: 'POST',
+          mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'syncAll',
             events: timelineEvents,
             categories: categories,
             locations: locations,
-            attendances: attendances
+            attendances: attendances,
+            holidaySettings: holidaySettings
           })
         });
+        if (!silent) showToast('ส่งข้อมูลขึ้น Google Sheets สำเร็จ');
       } catch (err) {
         console.error('Push all failed:', err);
+        if (!silent) showToast('เกิดข้อผิดพลาดในการส่งข้อมูล', 'error');
       }
     }
 
@@ -2056,6 +2065,7 @@
       try {
         await fetch(googleSheetUrl, {
           method: 'POST',
+          mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: isDelete ? 'deleteEvent' : 'saveEvent',
